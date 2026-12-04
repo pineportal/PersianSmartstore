@@ -1,0 +1,68 @@
+<Language Name="Persian" IsDefault="false" IsRightToLeft="true">
+    <LocaleResource Name="Plugins.FriendlyName.Smartstore.Apple.Auth" AppendRootKey="false">
+        <Value>ورود با اپل</Value>
+    </LocaleResource>
+    <LocaleResource Name="Plugins.Description.Smartstore.Apple.Auth" AppendRootKey="false">
+        <Value>احراز هویت اپل را به فروشگاه اضافه می‌کند.</Value>
+    </LocaleResource>
+    <LocaleResource Name="AdminInstruction">
+        <Value><![CDATA[
+                <p>نحوه راه‌اندازی احراز هویت اپل: </p>
+                <ul>
+                    <li>یک Services ID و کلید خصوصی جدید در <a href="https://developer.apple.com/account/">پورتال توسعه‌دهندگان اپل</a> ایجاد کنید.</li>
+                    <li>Team ID، Key ID، Client ID و کلید خصوصی تولیدشده را در زیر وارد کنید.</li>
+                    <li>نشانی فهرست‌شده در زیر باید به‌عنوان نشانی بازگشت در تنظیمات اپل ثبت شود.</li>
+                </ul>
+            ]]></Value>
+    </LocaleResource>
+    <LocaleResource Name="IISUserProfileWarning">
+        <Value><![CDATA[
+                <strong>توجه: گزینه IIS به نام <i>Load User Profile</i> غیرفعال است.</strong>
+                <p>
+                    بدون بارگذاری پروفایل کاربر، ممکن است ورودها پس از بازیافت استخر برنامه ناموفق شوند.
+                    لطفاً این گزینه را در IIS فعال کنید:
+                </p>
+                <ul>
+                  <li>IIS Manager را باز کنید → <i>Application Pools</i> → استخر برنامه خود را انتخاب کنید</li>
+                  <li><i>Advanced Settings</i> را باز کنید.</li>
+                  <li><i>Load User Profile</i> را روی <strong>True</strong> تنظیم کرده و استخر برنامه را راه‌اندازی مجدد کنید.</li>
+                </ul>
+                <p>
+                    اگر به IIS دسترسی ندارید یا مطمئن نیستید، لطفاً با ارائه‌دهنده میزبانی/مدیر خود تماس بگیرید.
+                </p>
+            ]]></Value>
+    </LocaleResource>
+    <LocaleResource Name="Login">
+        <Value>ورود با اپل</Value>
+    </LocaleResource>
+    <LocaleResource Name="ClientId">
+        <Value>شناسه کلاینت</Value>
+    </LocaleResource>
+    <LocaleResource Name="ClientId.Hint">
+        <Value>شناسه سرویس خود را اینجا وارد کنید.</Value>
+    </LocaleResource>
+    <LocaleResource Name="TeamId">
+        <Value>شناسه تیم</Value>
+    </LocaleResource>
+    <LocaleResource Name="TeamId.Hint">
+        <Value>شناسه تیم توسعه‌دهنده اپل شما.</Value>
+    </LocaleResource>
+    <LocaleResource Name="KeyId">
+        <Value>شناسه کلید</Value>
+    </LocaleResource>
+    <LocaleResource Name="KeyId.Hint">
+        <Value>شناسه کلید خصوصی.</Value>
+    </LocaleResource>
+    <LocaleResource Name="PrivateKey">
+        <Value>کلید خصوصی</Value>
+    </LocaleResource>
+    <LocaleResource Name="PrivateKey.Hint">
+        <Value>محتوای کلید خصوصی شما (قالب PEM).</Value>
+    </LocaleResource>
+    <LocaleResource Name="RedirectUri">
+        <Value>نشانی بازگشت OAuth</Value>
+    </LocaleResource>
+    <LocaleResource Name="RedirectUri.Hint">
+        <Value>نشانی بازگشت OAuth که باید در اپل وارد شود.</Value>
+    </LocaleResource>
+</Language>
