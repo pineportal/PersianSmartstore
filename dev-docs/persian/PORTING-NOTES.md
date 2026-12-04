@@ -113,3 +113,41 @@
 - overlay فقط فیلدهای متفاوت را می‌آورد و باید با فایل base هم‌شکل باشد.
 - متن‌های HTML بلند در فایل جدا با پسوند `.html` و ارجاع `"@file"`.
 - بعد از هر مرحله: `dotnet test test/Smartstore.Core.Tests --filter "FullyQualifiedName~Installation"`.
+
+---
+
+## ۴. وضعیت اجرا (7.0.0.x)
+
+همه مراحل اعمال شد. کامیت‌ها به ترتیب:
+
+| # | کامیت |
+|---|---|
+| 1 | `19959a276` docs: Persian porting notes |
+| 2 | `d4e0109e2` feat(fa): add fa-IR culture and core seed overlays |
+| 3 | `eb76efde6` feat(fa): add Persian locale resources (7314 keys) |
+| 4 | `d4e0f5f6a` feat(fa): add Persian sample data overlays and unicode slugs |
+| 5 | `f16c51001` feat(fa): add Persian email templates |
+| 6 | `c226805c7` feat(fa): Persian (Jalali) calendar support |
+| 7 | `481675993` feat(fa): RTL support |
+| 8 | `9d0f74468` feat(fa): add Persian module resources |
+| 9 | `c18ff9cd1` chore(fa): fix sample link and installation language test |
+
+### انحراف‌های آگاهانه از نقشه راه
+
+- **`Rtl` بدون متادیتا**: در ۷.۰ زبان نصب از `culture.json` کشف می‌شود و فیلد `Rtl` ندارد.
+  به‌جای افزودن فیلد جدید، `InstallationService` مقدار `Rtl` را از
+  `CultureInfo.GetCultureInfo(culture).TextInfo.IsRightToLeft` می‌گیرد (برای `fa-IR` برابر `true`).
+- **`en-US` دیگر پیش‌فرض نیست**: `installation.xml` انگلیسی به `IsDefault="false"` تغییر کرد تا
+  فارسی پیش‌فرض نصاب باشد؛ هر سه زبان (fa/en/de) هنوز قابل انتخاب‌اند.
+- **`Range.cshtml` نیاز به وصله ندارد**: در ۷.۰ مقدارهای slider با `ToStringInvariant` رندر می‌شوند و
+  `smartstore.rangeslider.js` جداکننده اعشاری فرهنگ (`/` در fa-IR) را به‌درستی تبدیل می‌کند.
+- **SCSSهای RTL از قبل در ۷.۰ هستند**: `_rtl.scss`، `_rtl-bootstrap.scss`، `theme-rtl.scss` و
+  `admin`/`skinning` در upstream موجودند و بازنویسی شده‌اند (آیکون‌ها با IconKit و `mirrorInRtl`).
+  فقط ست‌کردن `Language.Rtl` و RTL کردن صفحه نصب لازم بود.
+- **ماژول‌ها ۱۷ عدد**: علاوه بر ۱۶ ماژول ۶.۲، ماژول جدید `Smartstore.Apple.Auth` هم ترجمه شد.
+- **`GetPersianCulture` بدون reflection**: با `Clone()` و ست‌کردن `DateTimeFormat.Calendar = PersianCalendar`
+  پیاده شد (سازگار با net11.0).
+
+### نتیجه تست
+
+`dotnet test test/Smartstore.Core.Tests --filter "FullyQualifiedName~Installation"` → **۷۷/۷۷ موفق**.
