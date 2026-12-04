@@ -12,7 +12,9 @@ internal class AdminBundles : IBundleProvider
          * Also required during install.
         -----------------------------------------------------*/
         bundles.Add(new StyleBundle("/bundle/css/admin-theme.css") { IconArea = "admin" }.Include("/admin/theme.scss"));
-        bundles.Add(new StyleBundle("/bundle/css/admin-theme-rtl.css") { IconArea = "admin" }.Include("/admin/theme-rtl.scss"));
+        bundles.Add(new StyleBundle("/bundle/css/admin-theme-rtl.css") { IconArea = "admin" }.Include(
+            "/admin/theme-rtl.scss",
+            "/lib/datetimepicker-persian/css/jquery.md.bootstrap.datetimepicker.style.css"));
 
         if (!appContext.IsInstalled)
         {

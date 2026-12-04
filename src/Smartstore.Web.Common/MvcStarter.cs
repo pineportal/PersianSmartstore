@@ -38,6 +38,7 @@ using Smartstore.Web.Models.DataGrid;
 using Smartstore.Web.Razor;
 using Smartstore.Web.Rendering;
 using Smartstore.Web.Routing;
+using Smartstore.Web.Framework.Persian;
 
 namespace Smartstore.Web;
 
@@ -96,6 +97,10 @@ internal class MvcStarter : StarterBase
 
                 if (appContext.IsInstalled)
                 {
+                    // Persian (Jalali) date binding and culture switching.
+                    o.ModelBinderProviders.Insert(0, new PersianDateTimeModelBinderProvider());
+                    o.Filters.Add<DateTimeActionFilter>();
+
                     o.ModelMetadataDetailsProviders.Add(new SmartDisplayMetadataProvider());
 
                     // Localized messages
