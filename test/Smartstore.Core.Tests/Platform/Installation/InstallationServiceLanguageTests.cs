@@ -33,12 +33,16 @@ public class InstallationServiceLanguageTests
         Assert.That(languages.Select(x => x.Code), Is.SupersetOf(new[] { "de", "en" }));
 
         var en = languages.Single(x => x.Code == "en");
-        Assert.That(en.IsDefault, Is.True);
+        Assert.That(en.IsDefault, Is.False);
         Assert.That(en.Resources["AdminEmail"].Value, Is.EqualTo("Admin user email"));
 
         var de = languages.Single(x => x.Code == "de");
         Assert.That(de.Name, Is.EqualTo("Deutsch"));
         Assert.That(de.Resources["AdminEmail"].Value, Is.EqualTo("Administrator E-Mail"));
+
+        var fa = languages.Single(x => x.Code == "fa");
+        Assert.That(fa.IsDefault, Is.True);
+        Assert.That(fa.IsRightToLeft, Is.True);
     }
 
     [Test]
