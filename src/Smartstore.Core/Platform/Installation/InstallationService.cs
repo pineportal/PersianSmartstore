@@ -1,4 +1,5 @@
 ﻿using System.Data.Common;
+using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Xml;
@@ -234,7 +235,8 @@ public partial class InstallationService : IInstallationService
                 Name = appLanguage.Name,
                 LanguageCulture = appLanguage.Culture,
                 UniqueSeoCode = appLanguage.UniqueSeoCode,
-                FlagImageFileName = appLanguage.FlagImageFileName
+                FlagImageFileName = appLanguage.FlagImageFileName,
+                Rtl = IsRightToLeftCulture(appLanguage.Culture)
             };
 
             // Build the seed configuration model
@@ -563,6 +565,23 @@ public partial class InstallationService : IInstallationService
     {
         Guard.NotEmpty(culture, nameof(culture));
         return GetAppLanguages().FirstOrDefault(x => x.Culture.EqualsNoCase(culture));
+    }
+
+    private static bool IsRightToLeftCulture(string culture)
+    {
+        if (culture.IsEmpty())
+        {
+            return false;
+        }
+
+        try
+        {
+            return CultureInfo.GetCultureInfo(culture).TextInfo.IsRightToLeft;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public IList<InstallationLanguage> GetInstallationLanguages()

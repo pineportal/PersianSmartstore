@@ -1,4 +1,4 @@
-﻿<Language Name="English" IsDefault="true" IsRightToLeft="false" LanguageCulture="en-US" FlagImageFileName="us.png">
+﻿<Language Name="English" IsDefault="false" IsRightToLeft="false" LanguageCulture="en-US" FlagImageFileName="us.png">
     <LocaleResource Name="AdminEmail">
         <Value>Admin user email</Value>
     </LocaleResource>
