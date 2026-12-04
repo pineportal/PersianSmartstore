@@ -1,0 +1,104 @@
+{
+  "FN-1001": {
+    "name": "صندلی راحتی لوند",
+    "shortDescription": "صندلی راحتی با انتخاب رویه، بدنه و موارد اضافه.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "گوشه محبوب ما",
+        "reviewText": "برای مطالعه خیلی راحت است. کتان با بدنه بلوط را انتخاب کردیم و عالی به نظر می‌رسد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-55d"
+      },
+      {
+        "customer": "markus",
+        "rating": 4,
+        "title": "زیبا، اما کمی طول می‌کشد",
+        "reviewText": "کیفیت عالی. تحویل تمام هفت روز کاری طول کشید.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-31d"
+      },
+      {
+        "customer": "anna",
+        "rating": 5,
+        "title": "پاف ضروری است",
+        "reviewText": "بلافاصله با پاف هماهنگ سفارش دادم. ترکیب بی‌نقص.",
+        "isApproved": true,
+        "createdOnUtc": "@now-13d"
+      }
+    ]
+  },
+  "FN-1002": {
+    "name": "آباژور قوسی",
+    "shortDescription": "آباژور ایستاده با قوس پهن و نور قابل تنظیم، در سه رنگ‌آمیزی.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "jonas",
+        "rating": 5,
+        "title": "کل گوشه مبل را روشن می‌کند",
+        "reviewText": "قوس تا بالای مبل می‌رسد. نسخه مشکی خیلی شیک به نظر می‌رسد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-24d"
+      },
+      {
+        "customer": "sophie",
+        "rating": 3,
+        "title": "زیبا، اما برنجی دیر رسید",
+        "reviewText": "رنگ‌آمیزی برنجی زیباست، اما تقریباً دو هفته منتظرش ماندم.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-6d"
+      }
+    ]
+  },
+  "FN-1003": {
+    "name": "مجموعه پذیرایی اسلو",
+    "shortDescription": "میز کنار، شلف و پاف از بلوط توپر، طراحی‌شده برای هماهنگی با یکدیگر.",
+    "fullDescription": "@file"
+  },
+  "FN-1004": {
+    "name": "میز کنار اسلو",
+    "shortDescription": "میز کنار گرد از بلوط توپر، قطر ۴۵ سانتی‌متر.",
+    "fullDescription": "@file"
+  },
+  "FN-1005": {
+    "name": "شلف اسلو",
+    "shortDescription": "شلف باز از بلوط توپر با چهار محفظه.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "شلف محکم",
+        "reviewText": "چوب توپر، در حدود بیست دقیقه به‌راحتی مونتاژ شد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-38d"
+      },
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "کاملاً هماهنگ است",
+        "reviewText": "با میز کنار از همان مجموعه کاملاً جور است.",
+        "isApproved": true,
+        "createdOnUtc": "@now-15d"
+      }
+    ]
+  },
+  "FN-1006": {
+    "name": "پاف اسلو",
+    "shortDescription": "پاف روکش‌دار با پایه‌های بلوط.",
+    "fullDescription": "@file"
+  },
+  "FN-1007": {
+    "name": "لامپ ال‌ای‌دی E27، قابل تنظیم",
+    "shortDescription": "لامپ ال‌ای‌دی قابل تنظیم با نور سفید گرم، سرپیچ E27.",
+    "fullDescription": "@file"
+  }
+}

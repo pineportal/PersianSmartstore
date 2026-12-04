@@ -1,0 +1,141 @@
+{
+  "GF-1001": {
+    "name": "توپ گلف تور دیستنس",
+    "shortDescription": "توپ گلف سه‌تکه با حس نرم و مسافت خوب، در بسته‌های ۳، ۱۲ یا ۲۴ عددی.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "tim",
+        "rating": 5,
+        "title": "احساس عالی اطراف گرین",
+        "reviewText": "روی پاتر نرم است، با این حال دور هم می‌رود. حالا چیز دیگری بازی نمی‌کنم.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-45d"
+      },
+      {
+        "customer": "markus",
+        "rating": 5,
+        "title": "ارزش خوب در بسته بزرگ",
+        "reviewText": "بسته ۲۴تایی به‌مراتب ارزان‌ترین راه برای تأمین فصل است.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-30d"
+      },
+      {
+        "customer": "laura",
+        "rating": 4,
+        "title": "توپ همه‌کاره مطمئن",
+        "reviewText": "مسافت و دوام خوب. بعد از یک دور کامل تقریباً خط و خش ندارد.",
+        "isApproved": true,
+        "createdOnUtc": "@now-18d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 4,
+        "title": "کاری که باید را انجام می‌دهد",
+        "reviewText": "چیزی برای شکایت نیست، تحویل سریع بود.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-9d"
+      },
+      {
+        "customer": "sophie",
+        "rating": 2,
+        "title": "برای سوینگ من خیلی سخت است",
+        "reviewText": "با سوینگ آرام توپ نرم‌تر را ترجیح می‌دهم. کیفیت خوب است، اما برای من نه.",
+        "isApproved": true,
+        "createdOnUtc": "@now-4d"
+      }
+    ]
+  },
+  "GF-1002": {
+    "name": "تی گلف، ۵۰ عدد",
+    "shortDescription": "میخ‌های کوچکی که توپ گلف را برای ضربه اول نگه می‌دارند. ۷۰ میلی‌متر، ۵۰ عدد در هر کیسه.",
+    "fullDescription": "@file"
+  },
+  "GF-1003": {
+    "name": "دستکش گلف چرمی",
+    "shortDescription": "دستکش چرمی نرم برای چنگ محکم، همچنین در شرایط خیس.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "anna",
+        "rating": 5,
+        "title": "کاملاً اندازه است",
+        "reviewText": "خیلی راحت و چنگ محکم، حتی وقتی باران می‌بارد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-35d"
+      },
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "دستکش خوب",
+        "reviewText": "چرم راحت. اگر بین دو سایز هستید، سایز بزرگ‌تر را بگیرید.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-20d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 4,
+        "title": "برای این قیمت خوب",
+        "reviewText": "بعد از چند دور هم خوب دوام می‌آورد.",
+        "isApproved": true,
+        "createdOnUtc": "@now-7d"
+      }
+    ]
+  },
+  "GF-1004": {
+    "name": "فاصله‌یاب لیزری ۶۰۰",
+    "shortDescription": "فاصله‌یاب لیزری جمع‌وجور با برد تا ۶۰۰ متر و عملکرد شیب.",
+    "fullDescription": "@file"
+  },
+  "GF-1005": {
+    "name": "ست شروع گلف",
+    "shortDescription": "کیف گلف، دو کیسه تی و یک ابزار ترمیم چاله با قیمت ویژه.",
+    "fullDescription": "@file",
+    "bundleTitleText": "ست شامل",
+    "reviews": [
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "شروعی عالی",
+        "reviewText": "برای مبتدی‌ها بی‌نقص: همه چیز در یک سفارش و ارزان‌تر از خرید جداگانه.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-16d"
+      }
+    ]
+  },
+  "GF-1006": {
+    "name": "کیف ایستاده سبک",
+    "shortDescription": "کیف ایستاده با بند دوبل و شش محفظه.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "markus",
+        "rating": 4,
+        "title": "سبک و کاربردی",
+        "reviewText": "برای پیاده‌روی در زمین بسیار سبک است و محفظه‌ها خوب طراحی شده‌اند.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-28d"
+      },
+      {
+        "customer": "sophie",
+        "rating": 5,
+        "title": "کیف عالی",
+        "reviewText": "محکم می‌ایستد، بند راحت است. قیمت خوب.",
+        "isApproved": true,
+        "createdOnUtc": "@now-11d"
+      }
+    ]
+  },
+  "GF-1007": {
+    "name": "ابزار ترمیم چاله",
+    "shortDescription": "ابزار ترمیم چاله از فولاد ضدزنگ با نشانگر مغناطیسی توپ.",
+    "fullDescription": "@file"
+  }
+}

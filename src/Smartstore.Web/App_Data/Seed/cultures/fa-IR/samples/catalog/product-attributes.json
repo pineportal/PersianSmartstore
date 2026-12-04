@@ -1,0 +1,47 @@
+{
+  "color": {
+    "name": "رنگ"
+  },
+  "custom-text": {
+    "name": "متن دلخواه"
+  },
+  "size": {
+    "name": "اندازه"
+  },
+  "material": {
+    "name": "جنس"
+  },
+  "pack-size": {
+    "name": "اندازه بسته"
+  },
+  "grind": {
+    "name": "درجه آسیاب"
+  },
+  "hand": {
+    "name": "دست"
+  },
+  "print": {
+    "name": "چاپ"
+  },
+  "cover": {
+    "name": "رویه"
+  },
+  "frame": {
+    "name": "بدنه"
+  },
+  "extras": {
+    "name": "موارد اضافه"
+  },
+  "finish": {
+    "name": "رنگ‌آمیزی"
+  },
+  "amount": {
+    "name": "مبلغ"
+  },
+  "first-delivery": {
+    "name": "اولین ارسال در"
+  },
+  "delivery-notes": {
+    "name": "توضیحات تحویل"
+  }
+}

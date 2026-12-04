@@ -1,0 +1,52 @@
+{
+  "DG-1001": {
+    "name": "بندر آرام (کتاب الکترونیکی)",
+    "shortDescription": "رمانی درباره یک نگهبان فانوس دریایی و یک مهمان ناخوانده. کتاب الکترونیکی، PDF.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "sophie",
+        "rating": 5,
+        "title": "نتوانستم زمینش بگذارم",
+        "reviewText": "در یک آخر هفته خواندم. نمونه خواندن همان اول قانعم کرد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-42d"
+      },
+      {
+        "customer": "laura",
+        "rating": 4,
+        "title": "آرام و فضاساز",
+        "reviewText": "داستانی آرام و زیبا. دانلود بلافاصله بعد از پرداخت در دسترس بود.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-21d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 3,
+        "title": "خوب، اما کند",
+        "reviewText": "خوب نوشته شده، اما بخش میانی کمی کشدار است.",
+        "isApproved": true,
+        "createdOnUtc": "@now-9d"
+      }
+    ]
+  },
+  "DG-1003": {
+    "name": "استودیو عکس پیکسلمور",
+    "shortDescription": "نرم‌افزار ویرایش عکس برای ویندوز، مک‌اواس و لینوکس. دانلود همراه با توافق‌نامه مجوز.",
+    "fullDescription": "@file",
+    "userAgreementText": "@file",
+    "reviews": [
+      {
+        "customer": "anna",
+        "rating": 4,
+        "title": "استفاده آسان",
+        "reviewText": "همه ابزارهای مهم برای عکس‌های تعطیلاتم، بدون اشتراک.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-17d"
+      }
+    ]
+  }
+}

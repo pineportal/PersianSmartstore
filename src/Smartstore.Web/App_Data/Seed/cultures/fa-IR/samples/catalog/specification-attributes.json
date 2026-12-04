@@ -1,0 +1,343 @@
+{
+  "color": {
+    "name": "رنگ",
+    "options": {
+      "white": {
+        "name": "سفید"
+      },
+      "black": {
+        "name": "مشکی"
+      }
+    }
+  },
+  "material": {
+    "name": "جنس",
+    "options": {
+      "aluminium": {
+        "name": "آلومینیوم"
+      },
+      "leather": {
+        "name": "چرم"
+      },
+      "100-organic-cotton": {
+        "name": "پنبه ۱۰۰٪ ارگانیک"
+      },
+      "polyamide": {
+        "name": "پلی‌آمید"
+      },
+      "wood": {
+        "name": "چوب"
+      },
+      "wool": {
+        "name": "پشم"
+      },
+      "merino-wool": {
+        "name": "پشم مرینو"
+      }
+    }
+  },
+  "language": {
+    "name": "زبان",
+    "options": {
+      "english": {
+        "name": "انگلیسی"
+      }
+    }
+  },
+  "category": {
+    "name": "دسته‌بندی",
+    "options": {
+      "novel": {
+        "name": "رمان"
+      }
+    }
+  },
+  "origin": {
+    "name": "خاستگاه",
+    "options": {
+      "italy": {
+        "name": "ایتالیا"
+      },
+      "spain": {
+        "name": "اسپانیا"
+      },
+      "colombia": {
+        "name": "کلمبیا"
+      },
+      "ethiopia": {
+        "name": "اتیوپی"
+      }
+    }
+  },
+  "roast": {
+    "name": "درجه رست",
+    "options": {
+      "light": {
+        "name": "روشن"
+      },
+      "medium": {
+        "name": "متوسط"
+      }
+    }
+  },
+  "dietary": {
+    "name": "رژیمی",
+    "options": {
+      "vegan": {
+        "name": "وگان"
+      },
+      "gluten-free": {
+        "name": "بدون گلوتن"
+      },
+      "organic": {
+        "name": "ارگانیک"
+      }
+    }
+  },
+  "bean": {
+    "name": "دانه",
+    "options": {
+      "arabica": {
+        "name": "۱۰۰٪ عربیکا"
+      }
+    }
+  },
+  "intensity": {
+    "name": "شدت",
+    "options": {
+      "mild": {
+        "name": "ملایم"
+      },
+      "strong": {
+        "name": "قوی"
+      }
+    }
+  },
+  "coffee-type": {
+    "name": "نوع قهوه",
+    "options": {
+      "filter": {
+        "name": "قهوه فیلتر"
+      },
+      "rarity": {
+        "name": "کمیاب"
+      }
+    }
+  },
+  "decaffeinated": {
+    "name": "بدون کافئین",
+    "options": {
+      "no": {
+        "name": "خیر"
+      }
+    }
+  },
+  "olive-variety": {
+    "name": "رقم زیتون",
+    "options": {
+      "coratina": {
+        "name": "کوراتینا"
+      }
+    }
+  },
+  "flavour": {
+    "name": "طعم",
+    "options": {
+      "fruity": {
+        "name": "میوه‌ای"
+      },
+      "savoury": {
+        "name": "خوش‌طعم"
+      },
+      "sweet": {
+        "name": "شیرین"
+      },
+      "spicy": {
+        "name": "تند"
+      }
+    }
+  },
+  "occasion": {
+    "name": "مناسبت",
+    "options": {
+      "gift": {
+        "name": "هدیه"
+      },
+      "christmas": {
+        "name": "کریسمس"
+      }
+    }
+  },
+  "hardness": {
+    "name": "سختی",
+    "options": {
+      "medium": {
+        "name": "متوسط"
+      }
+    }
+  },
+  "layers": {
+    "name": "لایه‌ها",
+    "options": {
+      "3-piece": {
+        "name": "سه‌تکه"
+      }
+    }
+  },
+  "level": {
+    "name": "سطح مهارت",
+    "options": {
+      "beginner": {
+        "name": "مبتدی"
+      },
+      "advanced": {
+        "name": "پیشرفته"
+      }
+    }
+  },
+  "target-group": {
+    "name": "گروه هدف",
+    "options": {
+      "men": {
+        "name": "مردان"
+      },
+      "women": {
+        "name": "زنان"
+      },
+      "unisex": {
+        "name": "یونیسکس"
+      }
+    }
+  },
+  "tee-length": {
+    "name": "طول تی",
+    "options": {
+      "70mm": {
+        "name": "۷۰ میلی‌متر"
+      }
+    }
+  },
+  "measuring-range": {
+    "name": "برد اندازه‌گیری",
+    "options": {
+      "600m": {
+        "name": "تا ۶۰۰ متر"
+      }
+    }
+  },
+  "slope-function": {
+    "name": "عملکرد شیب",
+    "options": {
+      "yes": {
+        "name": "بله"
+      }
+    }
+  },
+  "bag-type": {
+    "name": "نوع کیف",
+    "options": {
+      "stand-bag": {
+        "name": "کیف ایستاده"
+      }
+    }
+  },
+  "fit": {
+    "name": "فرم",
+    "options": {
+      "regular": {
+        "name": "معمولی"
+      },
+      "oversized": {
+        "name": "گشاد"
+      }
+    }
+  },
+  "season": {
+    "name": "فصل",
+    "options": {
+      "autumn-winter": {
+        "name": "پاییز/زمستان"
+      },
+      "all-year": {
+        "name": "تمام سال"
+      }
+    }
+  },
+  "care": {
+    "name": "نگهداری",
+    "options": {
+      "machine-30": {
+        "name": "شست‌وشو با ماشین ۳۰ درجه"
+      },
+      "machine-40": {
+        "name": "شست‌وشو با ماشین ۴۰ درجه"
+      },
+      "hand-wash": {
+        "name": "شست‌وشو با دست"
+      }
+    }
+  },
+  "water-resistance": {
+    "name": "ضدآب",
+    "options": {
+      "waterproof": {
+        "name": "ضدآب"
+      }
+    }
+  },
+  "style": {
+    "name": "سبک",
+    "options": {
+      "scandinavian": {
+        "name": "اسکاندیناوی"
+      },
+      "modern": {
+        "name": "مدرن"
+      }
+    }
+  },
+  "assembly": {
+    "name": "مونتاژ",
+    "options": {
+      "assembled": {
+        "name": "مونتاژشده تحویل داده می‌شود"
+      },
+      "easy": {
+        "name": "مونتاژ ساده توسط خودتان"
+      }
+    }
+  },
+  "dimmable": {
+    "name": "قابل تنظیم نور",
+    "options": {
+      "yes": {
+        "name": "بله"
+      }
+    }
+  },
+  "file-format": {
+    "name": "قالب فایل",
+    "options": {
+      "pdf": {
+        "name": "PDF"
+      },
+      "zip": {
+        "name": "ZIP"
+      }
+    }
+  },
+  "platform": {
+    "name": "سیستم‌عامل",
+    "options": {
+      "windows": {
+        "name": "ویندوز"
+      },
+      "macos": {
+        "name": "مک‌اواس"
+      },
+      "linux": {
+        "name": "لینوکس"
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "FS-1001": {
+    "name": "کاپشن بارانی فیورد",
+    "shortDescription": "کاپشن ضدآب و نفس‌گیر با کلاه، در چهار رنگ.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "sophie",
+        "rating": 5,
+        "title": "بالاخره در مسیر کار خشک ماندم",
+        "reviewText": "حتی در باران شدید خشک می‌ماند و احساس گرفتگی نمی‌کند. رنگ سرمه‌ای زیباست.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-50d"
+      },
+      {
+        "customer": "markus",
+        "rating": 4,
+        "title": "کاپشن خوب، کمی بزرگ است",
+        "reviewText": "خیلی خوب ساخته شده. دفعه بعد یک سایز کوچک‌تر سفارش می‌دهم.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-33d"
+      },
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "کاپشن محبوب من",
+        "reviewText": "سبک است، با یک پلیور زیرش به‌اندازه کافی گرم است و کلاه سر جای خود می‌ماند.",
+        "isApproved": true,
+        "createdOnUtc": "@now-19d"
+      },
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "انتخاب مطمئن",
+        "reviewText": "کیفیت خوب. حیف که مشکی در سایز XL تمام شده بود، پس زیتونی گرفتم که آن را هم خیلی دوست دارم.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-8d"
+      }
+    ]
+  },
+  "FS-1002": {
+    "name": "پلیور بافت آجدار",
+    "shortDescription": "پلیور بافت آجدار نرم با فرم راحت، از مخلوط پشم یا پشم مرینو.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "anna",
+        "rating": 5,
+        "title": "خیلی نرم",
+        "reviewText": "نسخه مرینو را گرفتم و اصلاً خارش ندارد. ارزش پول اضافه را دارد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-27d"
+      },
+      {
+        "customer": "laura",
+        "rating": 4,
+        "title": "فرم گشاد و دلپذیر",
+        "reviewText": "خاکستری ملانژ عالی به نظر می‌رسد. کاملاً گشاد است، همان‌طور که توضیح داده شده.",
+        "isApproved": true,
+        "createdOnUtc": "@now-12d"
+      }
+    ]
+  },
+  "FS-1003": {
+    "name": "کتانی چرمی شهری",
+    "shortDescription": "کتانی چرمی مینیمال، همچنین در نسخه محدود مشکی و طلایی.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "jonas",
+        "rating": 5,
+        "title": "با همه چیز ست می‌شود",
+        "reviewText": "از روز اول راحت است و چرم سفید به‌راحتی تمیز می‌شود.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-40d"
+      },
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "نسخه محدود واقعاً چشمگیر است",
+        "reviewText": "نسخه مشکی و طلایی تعریف زیادی می‌گیرد. هرچند کمی گران است.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-22d"
+      },
+      {
+        "customer": "anna",
+        "rating": 2,
+        "title": "برای من خیلی باریک است",
+        "reviewText": "ظاهر خوب، اما برای پاهای پهن خیلی باریک است. پسشان فرستادم.",
+        "isApproved": true,
+        "createdOnUtc": "@now-15d"
+      },
+      {
+        "customer": "sophie",
+        "rating": 4,
+        "title": "کتانی روزمره خوب",
+        "reviewText": "اندازه‌اش دقیق است. سایز من مدتی تمام شده بود اما زود برگشت.",
+        "isApproved": true,
+        "createdOnUtc": "@now-5d"
+      }
+    ]
+  },
+  "FS-1004": {
+    "name": "کلاه بافت مرینو",
+    "shortDescription": "کلاه بافت گرم و ریزبافت از پشم مرینو، یک اندازه.",
+    "fullDescription": "@file"
+  },
+  "FS-1005": {
+    "name": "شال پشمی",
+    "shortDescription": "شال بلند و نرم از پشم، برای مدت محدود با قیمت ویژه.",
+    "fullDescription": "@file"
+  },
+  "FS-1006": {
+    "name": "تی‌شرت ارگانیک با چاپ دلخواه",
+    "shortDescription": "تی‌شرت پنبه ارگانیک، ساده یا با متنی به انتخاب شما.",
+    "fullDescription": "@file",
+    "variantAttributes": {
+      "custom-text": {
+        "textPrompt": "متن شما (حداکثر ۲۰ کاراکتر)"
+      }
+    },
+    "reviews": [
+      {
+        "customer": "markus",
+        "rating": 5,
+        "title": "ایده هدیه عالی",
+        "reviewText": "یکی با نام تیم فوتبال‌مان سفارش دادم. چاپ واضح است و از ماشین لباسشویی سالم بیرون می‌آید.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-10d"
+      }
+    ]
+  }
+}

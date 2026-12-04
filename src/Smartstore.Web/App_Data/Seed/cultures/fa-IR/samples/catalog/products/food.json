@@ -1,0 +1,178 @@
+{
+  "FD-1001": {
+    "name": "روغن زیتون فرابکر ۵۰۰ میلی‌لیتر",
+    "shortDescription": "روغن زیتون فرابکر سردفشرده، بطری ۵۰۰ میلی‌لیتری.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "anna",
+        "rating": 5,
+        "title": "روغن فوق‌العاده و میوه‌ای",
+        "reviewText": "ملایم و میوه‌ای، عالی برای سالاد. بطری به‌راحتی ریخته می‌شود و چیزی نمی‌چکد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-40d"
+      },
+      {
+        "customer": "markus",
+        "rating": 5,
+        "title": "اکنون روغن استاندارد ما",
+        "reviewText": "کاملاً عوض کردیم. طعم عالی، حتی فقط با نان تازه.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-25d"
+      },
+      {
+        "customer": "sophie",
+        "rating": 4,
+        "title": "خیلی خوب، کمی گران",
+        "reviewText": "طعمش عالی است. فقط کاش بطری بزرگ‌تری با قیمت هر لیتر بهتر داشت.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-12d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 5,
+        "title": "کاملاً توصیه می‌شود",
+        "reviewText": "کیفیت را می‌چشید. دوباره سفارش می‌دهم.",
+        "isApproved": true,
+        "createdOnUtc": "@now-6d"
+      }
+    ]
+  },
+  "FD-1002": {
+    "name": "قهوه بوداده",
+    "shortDescription": "دانه‌های عربیکای تازه‌رست، در دو اندازه بسته و سه درجه آسیاب.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "قوی و معطر",
+        "reviewText": "نت‌های کاکائو و فندق، دقیقاً همان‌طور که توضیح داده شده. برای دستگاه فیلتر عالی است.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-30d"
+      },
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "ارزش خوب در بسته ۱ کیلوگرمی",
+        "reviewText": "بسته بزرگ به‌ازای هر کیلوگرم واضحاً ارزان‌تر است. فقط کمی دیرتر می‌رسد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-14d"
+      },
+      {
+        "customer": "anna",
+        "rating": 3,
+        "title": "برای من کمی زیادی قوی",
+        "reviewText": "کیفیت خوب، اما قهوه ملایم‌تر را ترجیح می‌دهم.",
+        "isApproved": true,
+        "createdOnUtc": "@now-3d"
+      }
+    ]
+  },
+  "FD-1003": {
+    "name": "اشتراک قهوه",
+    "shortDescription": "قهوه محبوب شما، هر ماه به در خانه‌تان می‌رسد.",
+    "fullDescription": "@file",
+    "variantAttributes": {
+      "first-delivery": {
+        "textPrompt": "اولین ارسال چه زمانی برسد؟"
+      },
+      "delivery-notes": {
+        "textPrompt": "توضیحات تحویل (اختیاری)، مثلاً نزد همسایه بگذارید"
+      }
+    }
+  },
+  "FD-1004": {
+    "name": "ترکیب سبزی مدیترانه‌ای ۱۰۰ گرم",
+    "shortDescription": "پونه کوهی، آویشن، رزماری و ریحان در یک شیشه ۱۰۰ گرمی.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "sophie",
+        "rating": 3,
+        "title": "ترکیب خوب، شیشه کوچک",
+        "reviewText": "روی سبزیجات کبابی طعم خوبی دارد، اما شیشه زود تمام می‌شود.",
+        "isApproved": true,
+        "createdOnUtc": "@now-4d"
+      }
+    ]
+  },
+  "FD-1005": {
+    "name": "جعبه هدیه خوراکی",
+    "shortDescription": "روغن زیتون و دو ترکیب سبزی در یک جعبه هدیه.",
+    "fullDescription": "@file",
+    "bundleTitleText": "جعبه شامل",
+    "reviews": [
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "هدیه بی‌نقص",
+        "reviewText": "زیبا بسته‌بندی شده و انتخابی دلپذیر. پدر و مادرم خیلی خوشحال شدند.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-9d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 5,
+        "title": "ارزش عالی",
+        "reviewText": "ارزان‌تر از خرید جداگانه اقلام، و آماده برای هدیه دادن.",
+        "isApproved": true,
+        "createdOnUtc": "@now-2d"
+      }
+    ]
+  },
+  "FD-1006": {
+    "name": "آسیاب نمک دریا",
+    "shortDescription": "آسیاب سرامیکی پر از نمک درشت دریا.",
+    "fullDescription": "@file"
+  },
+  "FD-1007": {
+    "name": "شیرینی ادویه‌ای کریسمس",
+    "shortDescription": "شیرینی ترد و ادویه‌ای با دارچین، پرتقال و بادام، ۳۰۰ گرم.",
+    "fullDescription": "@file"
+  },
+  "FD-1008": {
+    "name": "لیموناد گازدار پرتقال خونی ۰٫۷۵ لیتر",
+    "shortDescription": "لیموناد کمی گازدار با آب پرتقال خونی در بطری شیشه‌ای برگشت‌پذیر ۰٫۷۵ لیتری. ودیعه بطری به‌طور خودکار اضافه می‌شود.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "laura",
+        "rating": 5,
+        "title": "تازه و نه خیلی شیرین",
+        "reviewText": "طعم واقعی پرتقال خونی. ودیعه خودش به سبد اضافه شد، پس چیزی فراموش نشد.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-14d"
+      },
+      {
+        "customer": "tim",
+        "rating": 4,
+        "title": "خوشمزه، و ودیعه منصفانه است",
+        "reviewText": "لیموناد خوب. دوست دارم که ودیعه قبل از سفارش نمایش داده می‌شود.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-8d"
+      },
+      {
+        "customer": "jonas",
+        "rating": 3,
+        "title": "کاش بطری بزرگ‌تری بود",
+        "reviewText": "طعم خوب، اما وقتی مهمان می‌آید ۰٫۷۵ لیتر زود تمام می‌شود.",
+        "isApproved": true,
+        "createdOnUtc": "@now-3d"
+      }
+    ]
+  },
+  "FD-1009": {
+    "name": "ودیعه بطری",
+    "shortDescription": "ودیعه ثابت برای هر بطری برگشت‌پذیر، هنگام بازگرداندن بطری خالی مسترد می‌شود.",
+    "fullDescription": "@file"
+  }
+}

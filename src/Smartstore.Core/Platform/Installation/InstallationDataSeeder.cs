@@ -190,6 +190,7 @@ public partial class InstallationDataSeeder : DataSeeder<SmartDbContext>
 
     private static readonly SlugifyOptions SeedSlugifyOptions = new()
     {
+        AllowUnicodeChars = true,
         CharConversionMap = new Dictionary<char, string> { { 'ä', "ae" }, { 'ö', "oe" }, { 'ü', "ue" }, { 'Ä', "Ae" }, { 'Ö', "Oe" }, { 'Ü', "Ue" }, { 'ß', "ss" } }
     };
 

@@ -17,6 +17,7 @@
     "OfferBadgeLabel": "تخفیف"
   },
   "SeoSettings": {
+    "AllowUnicodeCharsInUrls": true,
     "MetaTitle": "فروشگاه من"
   },
   "ShippingSettings": {

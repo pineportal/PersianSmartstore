@@ -1,0 +1,34 @@
+{
+  "general-colors": {
+    "name": "رنگ‌های عمومی",
+    "options": {
+      "red": {
+        "name": "قرمز"
+      },
+      "green": {
+        "name": "سبز"
+      },
+      "blue": {
+        "name": "آبی"
+      },
+      "yellow": {
+        "name": "زرد"
+      },
+      "black": {
+        "name": "مشکی"
+      },
+      "white": {
+        "name": "سفید"
+      },
+      "gray": {
+        "name": "خاکستری"
+      },
+      "silver": {
+        "name": "نقره‌ای"
+      },
+      "brown": {
+        "name": "قهوه‌ای"
+      }
+    }
+  }
+}

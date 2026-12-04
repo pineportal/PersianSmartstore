@@ -1,0 +1,36 @@
+{
+  "GC-1001": {
+    "name": "کارت هدیه دیجیتال",
+    "shortDescription": "کارت هدیه دیجیتال، ارسال با ایمیل. ۲۵، ۵۰ یا ۱۰۰ را انتخاب کنید.",
+    "fullDescription": "@file",
+    "reviews": [
+      {
+        "customer": "anna",
+        "rating": 5,
+        "title": "نجات دقیقه آخر",
+        "reviewText": "در عرض چند دقیقه با پیام شخصی من به ایمیل رسید. برای تولدی که تقریباً فراموش کرده بودم بی‌نقص است.",
+        "isApproved": true,
+        "isVerifiedPurchase": true,
+        "createdOnUtc": "@now-29d"
+      },
+      {
+        "customer": "tim",
+        "rating": 5,
+        "title": "ساده و سریع",
+        "reviewText": "سفارش آسان و استفاده آسان.",
+        "isApproved": true,
+        "createdOnUtc": "@now-10d"
+      }
+    ]
+  },
+  "GC-1002": {
+    "name": "کارت هدیه با مبلغ دلخواه",
+    "shortDescription": "کارت هدیه دیجیتال با مبلغی بین ۱۰ تا ۵۰۰ که خودتان وارد می‌کنید.",
+    "fullDescription": "@file"
+  },
+  "GC-1003": {
+    "name": "کمک مالی: کاشتن درخت",
+    "shortDescription": "از یک پروژه جنگل‌کاری خیالی با مبلغی به انتخاب خودتان حمایت کنید.",
+    "fullDescription": "@file"
+  }
+}

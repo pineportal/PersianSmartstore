@@ -1,0 +1,20 @@
+{
+  "gift": {
+    "name": "هدیه"
+  },
+  "sustainable": {
+    "name": "پایدار"
+  },
+  "bestseller": {
+    "name": "پرفروش"
+  },
+  "limited-edition": {
+    "name": "نسخه محدود"
+  },
+  "outdoor": {
+    "name": "فضای باز"
+  },
+  "cosy": {
+    "name": "دنج"
+  }
+}
