@@ -1,0 +1,23 @@
+// ---------------------------------------------------------------------------------------------------------------------
+// Persian (fa) web font — Vazirmatn (variable, weights 100–900)
+//
+// The font is served from the web root: /font/Vazirmatn.woff2
+// It is applied to the whole document only when the page language is Persian.
+// ---------------------------------------------------------------------------------------------------------------------
+
+@font-face {
+    font-family: 'Vazirmatn';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/font/Vazirmatn.woff2') format('woff2');
+}
+
+html[lang="fa"] {
+    body,
+    h1, h2, h3, h4, h5, h6,
+    .h1, .h2, .h3, .h4, .h5, .h6,
+    input, select, textarea, button, .btn {
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+    }
+}

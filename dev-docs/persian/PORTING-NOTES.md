@@ -151,3 +151,10 @@
 ### نتیجه تست
 
 `dotnet test test/Smartstore.Core.Tests --filter "FullyQualifiedName~Installation"` → **۷۷/۷۷ موفق**.
+
+### فونت فارسی
+
+- فونت متغیر **Vazirmatn** در `src/Smartstore.Web/wwwroot/font/Vazirmatn.woff2` قرار گرفت (سرو از `/font/Vazirmatn.woff2`).
+- `wwwroot/shared/_fonts-persian.scss` شامل `@font-face` و قاعده `html[lang="fa"]` است.
+- در `Themes/Flex/wwwroot/_fonts.scss` و `wwwroot/admin/theme.scss` ایمپورت شد؛ بنابراین در فروشگاه و پنل مدیریت،
+  وقتی زبان صفحه فارسی باشد، همه بخش‌ها (متن، سرتیترها، فرم‌ها و دکمه‌ها) با Vazirmatn نمایش داده می‌شوند.
