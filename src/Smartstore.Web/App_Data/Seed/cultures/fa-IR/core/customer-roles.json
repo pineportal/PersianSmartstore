@@ -1,0 +1,14 @@
+{
+  "Administrators": {
+    "name": "مدیران"
+  },
+  "ForumModerators": {
+    "name": "مدیران انجمن"
+  },
+  "Registered": {
+    "name": "ثبت‌نام‌شده"
+  },
+  "Guests": {
+    "name": "مهمان"
+  }
+}

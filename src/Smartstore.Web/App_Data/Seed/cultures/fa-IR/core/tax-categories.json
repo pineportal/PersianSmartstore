@@ -1,0 +1,22 @@
+{
+  "$mode": "replace",
+  "$aliases": {
+    "apparel": "standard",
+    "electronics": "standard",
+    "digital-goods": "standard",
+    "jewelry": "standard",
+    "books": "standard"
+  },
+  "$items": [
+    {
+      "key": "standard",
+      "name": "استاندارد",
+      "rate": 10
+    },
+    {
+      "key": "tax-free",
+      "name": "معاف از مالیات",
+      "displayOrder": 1
+    }
+  ]
+}

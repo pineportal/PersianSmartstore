@@ -1,0 +1,23 @@
+{
+  "$mode": "replace",
+  "$items": [
+    {
+      "name": "ریال",
+      "currencyCode": "IRR",
+      "rate": 1,
+      "displayLocale": "fa-IR",
+      "customFormatting": "",
+      "published": true,
+      "displayOrder": 0
+    },
+    {
+      "name": "تومان",
+      "currencyCode": "IRT",
+      "rate": 0.1,
+      "displayLocale": "fa-IR",
+      "customFormatting": "",
+      "published": true,
+      "displayOrder": 1
+    }
+  ]
+}

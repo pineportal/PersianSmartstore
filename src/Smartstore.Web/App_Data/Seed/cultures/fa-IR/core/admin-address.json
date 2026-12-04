@@ -1,0 +1,14 @@
+{
+  "admin": {
+    "firstName": "مدیر",
+    "lastName": "فروشگاه",
+    "email": "admin@myshop.ir",
+    "company": "فروشگاه من",
+    "country": "IR",
+    "stateProvince": "IR/TH",
+    "city": "تهران",
+    "address1": "خیابان ولیعصر، پلاک ۱",
+    "zipPostalCode": "1234567890",
+    "phoneNumber": "02112345678"
+  }
+}

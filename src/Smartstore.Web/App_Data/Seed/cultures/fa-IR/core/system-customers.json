@@ -1,0 +1,14 @@
+{
+  "SearchEngine": {
+    "adminComment": "حساب مهمان سیستمی برای درخواست‌های موتور جستجو."
+  },
+  "BackgroundTask": {
+    "adminComment": "حساب سیستمی برای وظایف زمان‌بندی‌شده."
+  },
+  "PdfConverter": {
+    "adminComment": "حساب سیستمی برای مبدل PDF."
+  },
+  "WebhookClient": {
+    "adminComment": "حساب سیستمی برای کلاینت Webhook."
+  }
+}

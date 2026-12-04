@@ -1,0 +1,30 @@
+{
+  "CurrencySettings": {
+    "PrimaryCurrencyId": "$ref:Currency:IRR",
+    "PrimaryExchangeCurrencyId": "$ref:Currency:IRR"
+  },
+  "MeasureSettings": {
+    "BaseDimensionId": "$ref:MeasureDimension:m",
+    "BaseWeightId": "$ref:MeasureWeight:kg"
+  },
+  "OrderSettings": {
+    "NumberOfDaysReturnRequestAvailable": 7,
+    "ReturnRequestActions": "[\"بازگشت وجه به روش پرداخت اولیه\",\"ارسال جایگزین\",\"تعویض با کالای دیگر\",\"تعمیر\",\"اعتبار/کارت هدیه\",\"سایر\"]",
+    "ReturnRequestReasons": "[\"کالای اشتباه دریافت شد\",\"سایز یا مدل اشتباه سفارش داده شد\",\"کالا مورد پسند نیست\",\"کالا با توضیحات مطابقت ندارد\",\"کالا معیوب است\",\"کالا آسیب‌دیده دریافت شد\",\"ارسال ناقص بود\",\"سفارش اشتباه\",\"سایر\"]"
+  },
+  "PriceSettings": {
+    "LimitedOfferBadgeLabel": "پیشنهاد محدود",
+    "OfferBadgeLabel": "تخفیف"
+  },
+  "SeoSettings": {
+    "MetaTitle": "فروشگاه من"
+  },
+  "ShippingSettings": {
+    "EstimateShippingEnabled": false
+  },
+  "TaxSettings": {
+    "ShippingIsTaxable": true,
+    "TaxBasedOn": "ShippingAddress",
+    "TaxDisplayType": "ExcludingTax"
+  }
+}

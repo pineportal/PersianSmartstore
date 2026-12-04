@@ -1,0 +1,97 @@
+{
+  "piece": {
+    "name": "عدد",
+    "namePlural": "عدد",
+    "description": "عدد"
+  },
+  "box": {
+    "name": "جعبه",
+    "namePlural": "جعبه",
+    "description": "جعبه"
+  },
+  "parcel": {
+    "name": "بسته",
+    "namePlural": "بسته",
+    "description": "بسته"
+  },
+  "palette": {
+    "name": "پالت",
+    "namePlural": "پالت",
+    "description": "پالت"
+  },
+  "unit": {
+    "name": "واحد",
+    "namePlural": "واحد",
+    "description": "واحد"
+  },
+  "sack": {
+    "name": "کیسه",
+    "namePlural": "کیسه",
+    "description": "کیسه"
+  },
+  "bag": {
+    "name": "ساک",
+    "namePlural": "ساک",
+    "description": "ساک"
+  },
+  "can": {
+    "name": "قوطی",
+    "namePlural": "قوطی",
+    "description": "قوطی"
+  },
+  "packet": {
+    "name": "بسته‌بندی",
+    "namePlural": "بسته‌بندی",
+    "description": "بسته‌بندی"
+  },
+  "bar": {
+    "name": "شاخه",
+    "namePlural": "شاخه",
+    "description": "شاخه"
+  },
+  "bottle": {
+    "name": "بطری",
+    "namePlural": "بطری",
+    "description": "بطری"
+  },
+  "glass": {
+    "name": "لیوان",
+    "namePlural": "لیوان",
+    "description": "لیوان"
+  },
+  "bunch": {
+    "name": "دسته",
+    "namePlural": "دسته",
+    "description": "دسته"
+  },
+  "roll": {
+    "name": "رول",
+    "namePlural": "رول",
+    "description": "رول"
+  },
+  "cup": {
+    "name": "فنجان",
+    "namePlural": "فنجان",
+    "description": "فنجان"
+  },
+  "bundle": {
+    "name": "بسته",
+    "namePlural": "بسته",
+    "description": "بسته"
+  },
+  "barrel": {
+    "name": "بشکه",
+    "namePlural": "بشکه",
+    "description": "بشکه"
+  },
+  "set": {
+    "name": "ست",
+    "namePlural": "ست",
+    "description": "ست"
+  },
+  "bucket": {
+    "name": "سطل",
+    "namePlural": "سطل",
+    "description": "سطل"
+  }
+}

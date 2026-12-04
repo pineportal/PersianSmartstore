@@ -1,0 +1,43 @@
+{
+  "$all": {
+    "published": false
+  },
+  "IR": {
+    "name": "ایران",
+    "published": true,
+    "displayOrder": -20,
+    "stateProvinces": [
+      { "name": "آذربایجان شرقی", "abbreviation": "EA", "published": true, "displayOrder": 1 },
+      { "name": "آذربایجان غربی", "abbreviation": "WA", "published": true, "displayOrder": 2 },
+      { "name": "اردبیل", "abbreviation": "AR", "published": true, "displayOrder": 3 },
+      { "name": "اصفهان", "abbreviation": "IS", "published": true, "displayOrder": 4 },
+      { "name": "البرز", "abbreviation": "AL", "published": true, "displayOrder": 5 },
+      { "name": "ایلام", "abbreviation": "IL", "published": true, "displayOrder": 6 },
+      { "name": "بوشهر", "abbreviation": "BU", "published": true, "displayOrder": 7 },
+      { "name": "تهران", "abbreviation": "TH", "published": true, "displayOrder": 8 },
+      { "name": "چهارمحال و بختیاری", "abbreviation": "CB", "published": true, "displayOrder": 9 },
+      { "name": "خراسان جنوبی", "abbreviation": "SJ", "published": true, "displayOrder": 10 },
+      { "name": "خراسان رضوی", "abbreviation": "RK", "published": true, "displayOrder": 11 },
+      { "name": "خراسان شمالی", "abbreviation": "NK", "published": true, "displayOrder": 12 },
+      { "name": "خوزستان", "abbreviation": "KH", "published": true, "displayOrder": 13 },
+      { "name": "زنجان", "abbreviation": "ZA", "published": true, "displayOrder": 14 },
+      { "name": "سمنان", "abbreviation": "SE", "published": true, "displayOrder": 15 },
+      { "name": "سیستان و بلوچستان", "abbreviation": "SB", "published": true, "displayOrder": 16 },
+      { "name": "فارس", "abbreviation": "FA", "published": true, "displayOrder": 17 },
+      { "name": "قزوین", "abbreviation": "QA", "published": true, "displayOrder": 18 },
+      { "name": "قم", "abbreviation": "QM", "published": true, "displayOrder": 19 },
+      { "name": "کردستان", "abbreviation": "KU", "published": true, "displayOrder": 20 },
+      { "name": "کرمان", "abbreviation": "KE", "published": true, "displayOrder": 21 },
+      { "name": "کرمانشاه", "abbreviation": "KS", "published": true, "displayOrder": 22 },
+      { "name": "کهگیلویه و بویراحمد", "abbreviation": "KB", "published": true, "displayOrder": 23 },
+      { "name": "گلستان", "abbreviation": "GO", "published": true, "displayOrder": 24 },
+      { "name": "گیلان", "abbreviation": "GI", "published": true, "displayOrder": 25 },
+      { "name": "لرستان", "abbreviation": "LO", "published": true, "displayOrder": 26 },
+      { "name": "مازندران", "abbreviation": "MA", "published": true, "displayOrder": 27 },
+      { "name": "مرکزی", "abbreviation": "MK", "published": true, "displayOrder": 28 },
+      { "name": "هرمزگان", "abbreviation": "HO", "published": true, "displayOrder": 29 },
+      { "name": "همدان", "abbreviation": "HM", "published": true, "displayOrder": 30 },
+      { "name": "یزد", "abbreviation": "YA", "published": true, "displayOrder": 31 }
+    ]
+  }
+}

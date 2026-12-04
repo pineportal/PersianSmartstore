@@ -1,0 +1,8 @@
+{
+  "default": {
+    "name": "فروشگاه من",
+    "hosts": "myshop.ir,www.myshop.ir",
+    "defaultCurrency": "IRR",
+    "primaryExchangeRateCurrency": "IRR"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "QueuedMessagesSendTask": {
+    "name": "ارسال ایمیل‌ها"
+  },
+  "QueuedMessagesClearTask": {
+    "name": "پاک‌سازی صف ایمیل"
+  },
+  "DeleteGuestsTask": {
+    "name": "حذف کاربران مهمان"
+  },
+  "DeleteLogsTask": {
+    "name": "حذف رویدادها"
+  },
+  "ClearCacheTask": {
+    "name": "پاک‌سازی حافظه نهان"
+  },
+  "UpdateExchangeRateTask": {
+    "name": "به‌روزرسانی نرخ ارز"
+  },
+  "TransientMediaClearTask": {
+    "name": "پاک‌سازی بارگذاری‌های موقت"
+  },
+  "TempFileCleanupTask": {
+    "name": "پاک‌سازی فایل‌های موقت"
+  },
+  "RebuildXmlSitemapTask": {
+    "name": "بازسازی نقشه سایت XML"
+  },
+  "TargetGroupEvaluatorTask": {
+    "name": "به‌روزرسانی تخصیص مشتریان به گروه‌های هدف"
+  },
+  "ProductRuleEvaluatorTask": {
+    "name": "به‌روزرسانی تخصیص محصولات به گروه‌های محصول"
+  }
+}
