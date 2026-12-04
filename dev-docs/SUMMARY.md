@@ -35,6 +35,7 @@
   * [Templating](framework/platform/templating.md)
 * [Content](framework/content/README.md)
   * [Imaging](framework/content/imaging.md)
+  * [Icons](framework/content/icons.md)
   * [Localization](framework/content/localization.md)
   * [Media](framework/content/media-system-and-imaging.md)
   * [Menus](framework/content/menus.md)
@@ -84,6 +85,9 @@
   * [Native libraries](framework/advanced/native-libraries.md)
   * [Cookie Consent](framework/advanced/cookie-consent.md)
   * [Troubleshooting](framework/advanced/troubleshooting.md)
+* [Developer Tools](framework/developer-tools/README.md)
+  * [Web API Clients](framework/developer-tools/web-api-clients.md)
+  * [Extension Packager](framework/developer-tools/packager.md)
 
 ## Compose
 

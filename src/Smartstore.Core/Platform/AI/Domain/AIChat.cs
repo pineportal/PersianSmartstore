@@ -2,6 +2,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
+using Smartstore.Core.AI.Metadata;
 using Smartstore.Json;
 
 namespace Smartstore.Core.AI;
@@ -18,11 +19,28 @@ public class AIChat(AIChatTopic topic)
     public AIChatTopic Topic { get; } = topic;
 
     /// <summary>
+    /// Gets or sets the sum of reported usage across requests, including automatic continuations.
+    /// Unreported or interrupted requests may be absent; null means no usage has been reported.
+    /// </summary>
+    public AITokenUsage? Usage { get; set; }
+
+    /// <summary>
     /// The name of the AI model.
     /// <c>null</c> to use the default model.
     /// </summary>
     /// <example>gpt-4o</example>
     public string? ModelName { get; set; }
+
+    /// <summary>
+    /// The selected reasoning effort level (low, medium, high).
+    /// <c>null</c> or <c>"auto"</c> to let the provider/model decide.
+    /// </summary>
+    public string? ReasoningEffort { get; set; }
+
+    /// <summary>
+    /// Tools available for AI response generation, allowing for a combination of multiple tools.
+    /// </summary>
+    public AIResponseTool Tools { get; set; }
 
     public IReadOnlyList<AIChatMessage> Messages
         => _messages;
@@ -32,6 +50,20 @@ public class AIChat(AIChatTopic topic)
     /// </summary>
     /// <example>Create a title for a blog post on the topic '{0}'</example>
     public AIChatMessage? InitialUserMessage { get; internal set; }
+
+    /// <summary>
+    /// Accumulates the usage reported for a completed provider request.
+    /// A missing report preserves the current snapshot.
+    /// </summary>
+    public void AddUsage(AITokenUsage? usage)
+    {
+        if (usage == null)
+        {
+            return;
+        }
+
+        Usage = Usage?.Add(usage) ?? usage;
+    }
 
     public bool HasMessages()
         => _messages.Count > 0;

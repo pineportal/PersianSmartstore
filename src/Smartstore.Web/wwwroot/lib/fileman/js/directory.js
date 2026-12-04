@@ -1,0 +1,574 @@
+/*
+  Fileman - web based file manager. Ready to use with CKEditor, TinyMCE.
+  Can be easily integrated with any other WYSIWYG editor or CMS.
+
+  Copyright (C) 2013, Lyubomir Arsov. All rights reserved.
+*/
+
+$(function () {
+	$('#pnlDirList').on('contextmenu', '.dir-item', function (e) {
+		e.stopPropagation();
+		e.preventDefault();
+		closeMenus('file');
+		selectDir(this, true);
+		FilemanUI.showContextMenu('#menuDir', e);
+
+		return false;
+	});
+
+	$('#pnlDirList').on('click', '.dir-item', function (e) {
+		e.preventDefault();
+		selectDir(this);
+	});
+
+	$('#pnlDirList').on('click', '.dirPlus', function (e) {
+		e.stopPropagation();
+		e.preventDefault();
+		var d = Directory.Parse($(this).closest('li').attr('data-path'));
+		d.Expand();
+	});
+});
+
+let fileListVersion = 0;
+
+function Directory(fullPath, numDirs, numFiles, name) {
+	this.fullPath = fullPath || '';
+	this.name = name || FilemanUtils.GetFilename(fullPath);
+	if (!this.name)
+		this.name = 'My files';
+	this.path = FilemanUtils.GetPath(fullPath);
+	this.dirs = numDirs || 0;
+	this.files = numFiles || 0;
+	this.filesList = [];
+
+	this.Show = function () {
+		var html = this.GetHtml();
+		var el = null;
+		el = $('li[data-path="' + this.path + '"]');
+		if (el.length === 0)
+			el = $('#pnlDirList');
+		else {
+			if (el.children('ul').length === 0)
+				el.append('<ul></ul>');
+			el = el.children('ul');
+		}
+		if (el) {
+			el.append(html);
+			this.SetEvents();
+		}
+	};
+	this.SetEvents = function () {
+		this.GetElement().find('> .dir-item').attr('draggable', 'true');
+	};
+	this.GetHtml = function () {
+		var dirClass = (this.dirs > 0 ? "" : " invisible");
+
+		var html = '<li data-path="' + this.fullPath + '" data-name="' + this.name + '" data-dirs="' + this.dirs + '" data-files="' + this.files + '" class="directory">';
+		html += '<div class="d-flex flex-row flex-nowrap align-items-center dir-item"><sm-icon name="chevron-right" area="admin" class="dirPlus' + dirClass + '"></sm-icon>';
+		html += '<sm-icon name="folder" area="admin" class="dir mr-1"></sm-icon><span class="name">' + this.name + (parseInt(this.files) ? ' (' + this.files + ')' : '') + '</span></div>';
+		html += '</li>';
+		
+		return html;
+	};
+	this.SetStatusBar = function () {
+		$('#pnlStatus').html(this.files + ' ' + (this.files === 1 ? t('file') : t('files')));
+	};
+	this.SetSelectedFile = function (path) {
+		if (path) {
+			var f = File.Parse(path);
+			if (f) {
+				selectFile(f.GetElement());
+			}
+		}
+	};
+	this.Select = function (selectedFile, indeterm) {
+		var li = this.GetElement();
+		var dir = li.find('> .dir-item');
+		var currentSelected = getSelectedDir();
+
+		if (indeterm && currentSelected) {
+			if (currentSelected.fullPath !== li.attr('data-path')) {
+				$('#pnlDirList').data('indeterm', dir);
+				$('#pnlDirList .indeterm').removeClass('indeterm');
+				dir.addClass('indeterm');
+			}
+		}
+		else {
+			$('#pnlDirList li > .dir-item').removeClass('selected');
+			dir.addClass('selected');
+			this.SetStatusBar();
+
+			var p = this.GetParent();
+			while (p) {
+				p.Expand(true);
+				p = p.GetParent();
+			}
+			this.ListFiles(true, selectedFile);
+			setLastDir(this.fullPath);
+		}
+	};
+	this.GetElement = function () {
+		return $('li[data-path="' + this.fullPath + '"]');
+	};
+	this.IsExpanded = function () {
+		var el = this.GetElement().children('ul');
+		return (el && el.is(":visible"));
+	};
+	this.IsIndeterm = function () {
+		var el = this.GetElement().find('> .dir-item');
+		return el.is(".indeterm");
+	};
+	this.IsListed = function () {
+		if ($('#hdDir').val() === this.fullPath)
+			return true;
+		return false;
+	};
+	this.GetExpanded = function (el) {
+		var ret = new Array();
+		if (!el)
+			el = $('#pnlDirList');
+		el.children('li').each(function () {
+			var path = $(this).attr('data-path');
+			var d = new Directory(path);
+			if (d) {
+				if (d.IsExpanded() && path)
+					ret.push(path);
+				ret = ret.concat(d.GetExpanded(d.GetElement().children('ul')));
+			}
+		});
+
+		return ret;
+	};
+	this.RestoreExpanded = function (expandedDirs) {
+		for (i = 0; i < expandedDirs.length; i++) {
+			var d = Directory.Parse(expandedDirs[i]);
+			if (d)
+				d.Expand(true);
+		}
+	};
+	this.GetParent = function () {
+		return Directory.Parse(this.path);
+	};
+	this.SetOpened = function () {
+		var li = this.GetElement();
+		var chevrons = li.children('div').children('.dirPlus');
+		li.children('div').children('.dir').attr('name', this.IsExpanded() ? 'folder-open' : 'folder');
+		if (li.find('li').length < 1)
+			chevrons.addClass('invisible');
+		else if (this.IsExpanded())
+			chevrons.removeClass('invisible').attr('name', 'chevron-down');
+		else
+			chevrons.removeClass('invisible').attr('name', 'chevron-right');
+	};
+	this.Update = function (newPath) {
+		var el = this.GetElement();
+		if (newPath) {
+			this.fullPath = newPath;
+			this.name = FilemanUtils.GetFilename(newPath);
+			if (!this.name)
+				this.name = 'My files';
+			this.path = FilemanUtils.GetPath(newPath);
+		}
+
+		el.attr('data-path', this.fullPath);
+		el.attr('data-name', this.name);
+		el.attr('data-dirs', this.dirs);
+		el.attr('data-files', this.files);
+		el.children('div').children('.name').html(this.name + ' (' + this.files + ')');
+		this.SetOpened();
+	};
+	this.LoadAll = function (selectedDir) {
+		var expanded = this.GetExpanded();
+		var dirListURL = FilemanUtils.GetRootPath(FilemanConfig.DIRLIST);
+		if (!dirListURL) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		$('#pnlLoadingDirs').show();
+		$('#pnlDirList').hide();
+		dirListURL = FilemanUtils.AddParam(dirListURL, 'type', FilemanUtils.GetUrlParam('type'));
+
+		var dir = this;
+		$.ajax({
+			url: dirListURL,
+			type: 'POST',
+			dataType: 'json',
+			//async: false,
+			cache: false,
+			success: function (dirs) {
+				$('#pnlDirList').children('li').remove();
+				var d;
+				for (i = 0; i < dirs.length; i++) {
+					d = new Directory(dirs[i].p, dirs[i].d, dirs[i].f, dirs[i].n);
+					d.Show();
+				}
+				$('#pnlLoadingDirs').hide();
+				$('#pnlDirList').show();
+				dir.RestoreExpanded(expanded);
+				d = Directory.Parse(selectedDir);
+				if (d) d.Select();
+			},
+			error: function (data) {
+				$('#pnlLoadingDirs').hide();
+				$('#pnlDirList').show();
+				alert(t('E_LoadingAjax') + ' ' + FilemanConfig.DIRLIST);
+			}
+		});
+	};
+	this.Expand = function (show) {
+		var li = this.GetElement();
+		var el = li.children('ul');
+		if (this.IsExpanded() && !show)
+			el.hide();
+		else
+			el.show();
+
+		this.SetOpened();
+	};
+	this.Create = function (newName, fn) {
+		if (!newName)
+			return false;
+		else if (!FilemanConfig.CREATEDIR) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var url = FilemanUtils.AddParam(FilemanUtils.GetRootPath(FilemanConfig.CREATEDIR), 'd', this.fullPath);
+		url = FilemanUtils.AddParam(url, 'n', newName);
+		var item = this;
+		var ret = false;
+		$.ajax({
+			url: url,
+			type: 'POST',
+			data: {
+				d: this.fullPath,
+				n: newName
+			},
+			dataType: 'json',
+			cache: false,
+			success: function (data) {
+				if (data.res.toLowerCase() === 'ok') {
+					item.LoadAll(FilemanUtils.MakePath(item.fullPath, newName));
+					fn?.apply(this);
+					ret = true;
+				} else {
+					alert(data.msg);
+				}
+			},
+			error: function (data) {
+				alert(t('E_LoadingAjax') + ' ' + item.name);
+			}
+		});
+		return ret;
+	};
+	this.Delete = function (fn) {
+		if (!FilemanConfig.DELETEDIR) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var url = FilemanUtils.AddParam(FilemanUtils.GetRootPath(FilemanConfig.DELETEDIR), 'd', this.fullPath);
+		var item = this;
+		var ret = false;
+		$.ajax({
+			url: url,
+			type: 'POST',
+			data: {
+				d: this.fullPath
+			},
+			dataType: 'json',
+			cache: false,
+			success: function (data) {
+				if (data.res.toLowerCase() === 'ok') {
+					var parent = item.GetParent();
+					parent.dirs--;
+					parent.Update();
+					parent.Select();
+					item.GetElement().remove();
+					fn?.apply(this);
+					ret = true;
+				}
+				if (data.msg)
+					alert(data.msg);
+			},
+			error: function (data) {
+				alert(t('E_LoadingAjax') + ' ' + item.name);
+			}
+		});
+		return ret;
+	};
+	this.Rename = function (newName, fn) {
+		if (!newName)
+			return false;
+		else if (!FilemanConfig.RENAMEDIR) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var url = FilemanUtils.AddParam(FilemanUtils.GetRootPath(FilemanConfig.RENAMEDIR), 'd', this.fullPath);
+		url = FilemanUtils.AddParam(url, 'n', newName);
+		var item = this;
+		var ret = false;
+		$.ajax({
+			url: url,
+			type: 'POST',
+			data: {
+				d: this.fullPath,
+				n: newName
+			},
+			dataType: 'json',
+			cache: false,
+			success: function (data) {
+				if (data.res.toLowerCase() === 'ok') {
+					var newPath = FilemanUtils.MakePath(item.path, newName);
+					item.Update(newPath);
+					item.Select();
+					ret = true;
+
+					fn();
+				}
+				if (data.msg)
+					alert(data.msg);
+			},
+			error: function (data) {
+				alert(t('E_LoadingAjax') + ' ' + item.name);
+			}
+		});
+		return ret;
+	};
+	this.Copy = function (newPath, fn) {
+		if (!FilemanConfig.COPYDIR) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var url = FilemanUtils.AddParam(FilemanUtils.GetRootPath(FilemanConfig.COPYDIR), 'd', this.fullPath);
+		url = FilemanUtils.AddParam(url, 'n', newPath);
+		var item = this;
+		var ret = false;
+		$.ajax({
+			url: url,
+			type: 'POST',
+			data: {
+				d: this.fullPath,
+				n: newPath
+			},
+			dataType: 'json',
+			cache: false,
+			success: function (data) {
+				if (data.res.toLowerCase() === 'ok') {
+					var d = Directory.Parse(newPath);
+					if (d) {
+						d.LoadAll(d.fullPath);
+					}
+					fn?.apply(this);
+					ret = true;
+				}
+				if (data.msg)
+					alert(data.msg);
+			},
+			error: function (data) {
+				alert(t('E_LoadingAjax') + ' ' + url);
+			}
+		});
+		return ret;
+	};
+	this.Move = function (newPath, fn) {
+		if (!newPath)
+			return false;
+		else if (!FilemanConfig.MOVEDIR) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var url = FilemanUtils.AddParam(FilemanUtils.GetRootPath(FilemanConfig.MOVEDIR), 'd', this.fullPath);
+		url = FilemanUtils.AddParam(url, 'n', newPath);
+		var item = this;
+		var ret = false;
+		$.ajax({
+			url: url,
+			type: 'POST',
+			data: {
+				d: this.fullPath,
+				n: newPath
+			},
+			dataType: 'json',
+			cache: false,
+			success: function (data) {
+				if (data.res.toLowerCase() === 'ok') {
+					item.LoadAll(FilemanUtils.MakePath(newPath, item.name));
+					fn?.apply(this);
+					ret = true;
+				}
+				if (data.msg)
+					alert(data.msg);
+			},
+			error: function (data) {
+				alert(t('E_LoadingAjax') + ' ' + item.name);
+			}
+		});
+		return ret;
+	};
+	this.ListFiles = function (refresh, selectedFile) {
+		$('#pnlLoading').show();
+		$('#pnlEmptyDir').hide();
+		$('#pnlFileList').hide();
+		$('#pnlSearchNoFiles').hide();
+		this.LoadFiles(refresh, selectedFile, ++fileListVersion);
+	};
+	this.FilesLoaded = async function (filesList, selectedFile, version) {
+		if (version !== fileListVersion) return;
+
+		var list = $('#pnlFileList');
+		filesList = this.SortFiles(filesList);
+		FilemanUI.disposePreviews();
+		list.empty();
+		$('#hdDir').val('');
+
+		// Yield between batches so painting and folder changes remain responsive.
+		for (let offset = 0; offset < filesList.length; offset += 50) {
+			await new Promise(resolve => setTimeout(resolve, 0));
+			if (version !== fileListVersion) return;
+
+			var html = [];
+			for (let i = offset; i < Math.min(offset + 50, filesList.length); i++) {
+				html.push(filesList[i].GenerateHtml());
+			}
+			$(html.join('')).attr('draggable', 'true').appendTo(list);
+		}
+
+		$('#hdDir').val(this.fullPath);
+		$('#pnlLoading').hide();
+		var liLen = list.children('li').length;
+		if (liLen === 0)
+			$('#pnlEmptyDir').show();
+		this.files = liLen;
+		this.Update();
+		this.SetStatusBar();
+		filterFiles();
+		switchView();
+		list.show();
+		this.SetSelectedFile(selectedFile);
+	};
+	this.LoadFiles = function (refresh, selectedFile, version) {
+		if (!FilemanConfig.FILESLIST) {
+			alert(t('E_ActionDisabled'));
+			return;
+		}
+		var ret = new Array();
+		var fileURL = FilemanUtils.GetRootPath(FilemanConfig.FILESLIST);
+		fileURL = FilemanUtils.AddParam(fileURL, 'd', this.fullPath);
+		fileURL = FilemanUtils.AddParam(fileURL, 'type', FilemanUtils.GetUrlParam('type'));
+		var item = this;
+		if (!this.IsListed() || refresh) {
+			$.ajax({
+				url: fileURL,
+				type: 'POST',
+				data: {
+					d: this.fullPath,
+					type: FilemanUtils.GetUrlParam('type')
+				},
+				dataType: 'json',
+				async: true,
+				cache: false,
+				success: function (files) {
+					if (version !== fileListVersion) return;
+					for (let i = 0; i < files.length; i++) {
+						var f = files[i];
+						ret.push(new File(f.p, f.s, f.t, f.w, f.h, f.m));	
+					}
+					item.FilesLoaded(ret, selectedFile, version);
+				},
+				error: function (data) {
+					if (version !== fileListVersion) return;
+					$('#pnlLoading').hide();
+					alert(t('E_LoadingAjax') + ' ' + fileURL);
+				}
+			});
+		} else {
+			$('#pnlFileList li').each(function () {
+				var li = $(this);
+				ret.push(new File(li.attr('data-path'), li.data('size'), li.data('time'), li.data('w'), li.data('h')));
+			});
+			item.FilesLoaded(ret, selectedFile, version);
+		}
+
+		return ret;
+	};
+
+	this.SortByName = function (files, order) {
+		files.sort(function (a, b) {
+			var x = (order === 'desc' ? 0 : 2);
+			a = a.name.toLowerCase();
+			b = b.name.toLowerCase();
+			if (a > b)
+				return -1 + x;
+			else if (a < b)
+				return 1 - x;
+			else
+				return 0;
+		});
+
+		return files;
+	};
+	this.SortBySize = function (files, order) {
+		files.sort(function (a, b) {
+			var x = (order === 'desc' ? 0 : 2);
+			a = parseInt(a.size);
+			b = parseInt(b.size);
+			if (a > b)
+				return -1 + x;
+			else if (a < b)
+				return 1 - x;
+			else
+				return 0;
+		});
+
+		return files;
+	};
+	this.SortByTime = function (files, order) {
+		files.sort(function (a, b) {
+			var x = (order === 'desc' ? 0 : 2);
+			a = parseInt(a.time);
+			b = parseInt(b.time);
+			if (a > b)
+				return -1 + x;
+			else if (a < b)
+				return 1 - x;
+			else
+				return 0;
+		});
+
+		return files;
+	};
+	this.SortFiles = function (files) {
+		var order = $('#ddlOrder').val();
+		if (!order)
+			order = 'name';
+
+		switch (order) {
+			case 'size':
+				files = this.SortBySize(files, 'asc');
+				break;
+			case 'size_desc':
+				files = this.SortBySize(files, 'desc');
+				break;
+			case 'time':
+				files = this.SortByTime(files, 'asc');
+				break;
+			case 'time_desc':
+				files = this.SortByTime(files, 'desc');
+				break;
+			case 'name_desc':
+				files = this.SortByName(files, 'desc');
+				break;
+			default:
+				files = this.SortByName(files, 'asc');
+		}
+
+		return files;
+	};
+}
+Directory.Parse = function (path) {
+	var ret = false;
+	var li = $('#pnlDirList').find('li[data-path="' + path + '"]');
+	if (li.length > 0)
+		ret = new Directory(li.attr('data-path'), li.attr('data-dirs'), li.attr('data-files'), li.attr('data-name'));
+
+	return ret;
+};

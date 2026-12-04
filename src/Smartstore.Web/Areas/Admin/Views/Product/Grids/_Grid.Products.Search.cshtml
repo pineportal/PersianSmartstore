@@ -20,16 +20,8 @@
     <editor asp-for="SearchHomePageProducts" />
 </div>
 <div class="form-group">
-    <smart-label asp-for="SearchWithoutCategories" />
-    <editor asp-for="SearchWithoutCategories" />
-</div>
-<div class="form-group">
     <smart-label asp-for="SearchCategoryId" />
     <select asp-for="SearchCategoryId" asp-items="Model.AvailableCategories" asp-placeholder="@T("Admin.Common.All")"></select>
-</div>
-<div class="form-group">
-    <smart-label asp-for="SearchWithoutManufacturers" />
-    <editor asp-for="SearchWithoutManufacturers" />
 </div>
 <div class="form-group">
     <smart-label asp-for="SearchManufacturerId" />
@@ -37,7 +29,7 @@
 </div>
 <div class="form-group">
     <smart-label asp-for="SearchDeliveryTimeIds" />
-    <select asp-for="SearchDeliveryTimeIds" asp-items="ViewBag.DeliveryTimes" multiple="multiple"></select>
+    <select asp-for="SearchDeliveryTimeIds" data-icon="clock" asp-items="ViewBag.DeliveryTimes" multiple="multiple"></select>
 </div>
 <div sm-if="!Model.IsSingleStoreMode" class="form-group">
     <smart-label asp-for="SearchStoreId" />

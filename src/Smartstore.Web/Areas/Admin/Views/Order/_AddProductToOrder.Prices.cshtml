@@ -1,26 +1,12 @@
 ﻿@model AddOrderProductModel
 
-@{
-    var primaryCurrencyCode = (string)ViewBag.PrimaryStoreCurrencyCode;
-    // TODO: (mg) Change resources: Inkl./Excl. Steuern --> Brutto/Netto
-    // TODO: (mg) Very awkward to enter gross, net, and tax amounts without automatic calculation. TBD with MC.
-}
-
 <div class="adminContent">
     <div class="adminRow">
         <div class="adminTitle">
-            <smart-label asp-for="UnitPriceInclTax" />
+            <smart-label asp-for="Quantity" />
         </div>
         <div class="adminData">
-            <editor asp-for="UnitPriceInclTax" sm-postfix="@primaryCurrencyCode" />
-        </div>
-    </div>
-    <div class="adminRow">
-        <div class="adminTitle">
-            <smart-label asp-for="UnitPriceExclTax" />
-        </div>
-        <div class="adminData">
-            <editor asp-for="UnitPriceExclTax" sm-postfix="@primaryCurrencyCode" />
+            <editor asp-for="Quantity" data-tax-field="quantity" />
         </div>
     </div>
     <div class="adminRow">
@@ -28,15 +14,15 @@
             <smart-label asp-for="TaxRate" />
         </div>
         <div class="adminData">
-            <editor asp-for="TaxRate" />
+            <editor asp-for="TaxRate" sm-postfix="%" data-tax-field="taxrate" />
         </div>
     </div>
     <div class="adminRow">
         <div class="adminTitle">
-            <smart-label asp-for="Quantity" />
+            <smart-label asp-for="UnitPriceInclTax" />
         </div>
         <div class="adminData">
-            <editor asp-for="Quantity" />
+            <tax-pair kind="TaxPairKind.UnitPrice" asp-for-gross="UnitPriceInclTax" asp-for-net="UnitPriceExclTax" />
         </div>
     </div>
     <div class="adminRow">
@@ -44,15 +30,7 @@
             <smart-label asp-for="PriceInclTax" />
         </div>
         <div class="adminData">
-            <editor asp-for="PriceInclTax" sm-postfix="@primaryCurrencyCode" />
-        </div>
-    </div>
-    <div class="adminRow">
-        <div class="adminTitle">
-            <smart-label asp-for="PriceExclTax" />
-        </div>
-        <div class="adminData">
-            <editor asp-for="PriceExclTax" sm-postfix="@primaryCurrencyCode" />
+            <tax-pair kind="TaxPairKind.LineTotal" asp-for-gross="PriceInclTax" asp-for-net="PriceExclTax" />
         </div>
     </div>
 </div>

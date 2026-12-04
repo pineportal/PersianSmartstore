@@ -1,80 +1,147 @@
-﻿(function ($, window, document, undefined) {
+(function ($, window, document, undefined) {
 
     function RangeSlider(element, options) {
-        var self = this;
+        const self = this;
 
         this.element = element;
-        var el = this.el = $(element);
-        var slider = this.slider = el.find('> .form-control-range[data-target]');
-        var opts = this.options = $.extend({}, options);
+        const el = this.el = $(element);
+        const slider = this.slider = el.find('.form-range-input[data-target]').first();
+        const hiddenInput = $(slider.data('target'));
+        const resetBtn = el.find('.range-reset');
+        const badge = el.find('.range-badge');
+        const isNullable = el.data('nullable') === true;
+        this.options = $.extend({}, options);
+        // Conversion separates native track coordinates from stored model values.
+        const toPosition = this.options.toPosition || (value => value);
+        const fromPosition = this.options.fromPosition || (value => value);
+        const fmt = el.attr('data-format') ?? '{0}';
+        const valueDecoder = document.createElement('textarea');
+        let bubble;
 
-        function refreshBubblePosition(e, bubble, track) {
-            bubble = bubble || el.find('> .range-value');
-            ready = el.hasClass('ready');
-
-            if (bubble.length === 0 || el.length === 0) {
-                el.addClass('ready');
-                return;
-            }
-
-            if (!ready && !el.is(':visible')) {
-                return;
-            }
-
-            if (!ready) {
-                // calc Y position only once (when visible but not ready yet)
-                var labelTop = Math.floor((slider.position().top + (slider.height() / 2)) - (bubble.height() / 2));
-                bubble.css('top', labelTop + 'px');
-                el.addClass('ready');
-            }
-
-            // Always refresh X position
-            var min = parseFloat(slider.prop('min')),
-                max = parseFloat(slider.prop('max')),
-                range = max - min,
-                ratio = el.width() / range,
-                n = parseFloat(slider.val()) - min;
-
-            if (Smartstore.globalization.culture.isRTL) {
-                bubble.css('right', (n * ratio) + 'px').attr('data-placement', n > range / 2 ? 'right' : 'left');
-            }
-            else {
-                bubble.css('left', (n * ratio) + 'px').attr('data-placement', n > range / 2 ? 'left' : 'right');
-            }
-
+        function setUnspecified(reset) {
+            el.toggleClass('unspecified', reset);
+            resetBtn.toggleClass('d-none', reset);
+            badge.toggleClass('d-none', !reset);
         }
 
-        function updateSlider(e) {
+        function updateSlider(e, syncInput) {
             // Move invariant value from slider to an associated hidden field
             // as formatted value. Client validation will fail otherwise.
-            var val = slider.val(),
-                bubble = el.find('> .range-value'),
-                fmt = el.data('format');
-
-            el
-                .css('--slider-value', val)
-                .find('.range-value-inner')
-                .text(fmt === '{0}' ? fmt.format(val) : eval(fmt.format(val)));
-
-            if (self.initialized) {
-                var g = Smartstore.globalization,
-                    nf = g.culture.numberFormat,
-                    formatted = val.replace('.', nf["."]);
-                $(slider.data('target')).val(formatted).trigger('change');
+            const val = String(fromPosition(slider.val()));
+            const min = Number(slider.prop('min'));
+            const max = Number(slider.prop('max'));
+            const fill = max > min ? Math.max(0, Math.min(1, (Number(slider.val()) - min) / (max - min))) : 0;
+            el.css({ '--slider-value': slider.val(), '--range-fill': fill });
+            if (fmt) {
+                const text = fmt === '{0}' ? val : eval(fmt.format(val));
+                // Existing expression formats can contain HTML entities, but never render markup.
+                valueDecoder.innerHTML = String(text);
+                const decoded = valueDecoder.value;
+                bubble?.find('.range-value-inner').text(decoded);
+                slider.attr('aria-valuetext', decoded);
             }
 
-            refreshBubblePosition(e, bubble);
+            if (self.initialized && syncInput !== false) {
+                const g = Smartstore.globalization;
+                const nf = g.culture.numberFormat;
+                const formatted = val.replace('.', nf["."]);
+                hiddenInput.val(formatted).trigger('change');
+            }
+
+            el.trigger('rangeslider:change', [val, el.hasClass('unspecified')]);
         }
 
-        this.init = function () {
-            if (slider.length === 0)
+        this.isUnspecified = function () {
+            return isNullable && el.hasClass('unspecified');
+        };
+
+        this.setValue = function (value) {
+            slider.val(toPosition(value)).trigger('input').trigger('change');
+        };
+
+        this.reset = function () {
+            if (!isNullable) {
                 return;
+            }
 
-            // on input
-            slider.on('input', updateSlider);
+            setUnspecified(true);
+            hiddenInput.val('').trigger('change');
+            slider.val(toPosition(el.data('default-value')));
+            updateSlider(null, false);
+        };
 
-            // align bubble
-            el.on('mouseenter', refreshBubblePosition);
+        this.init = function () {
+            if (slider.length === 0) {
+                return;
+            }
+
+            if (this.options.toPosition) {
+                slider.val(toPosition(slider.attr('value')));
+                if (!self.isUnspecified()) {
+                    hiddenInput.val(String(fromPosition(slider.val())).replace('.', Smartstore.globalization.culture.numberFormat["."]));
+                }
+            }
+
+            // Labels generated for the model field should focus the visible, uniquely identified input.
+            if (slider[0].id && hiddenInput[0]?.id) {
+                document.querySelectorAll('label[for="' + CSS.escape(hiddenInput[0].id) + '"]').forEach(label => {
+                    label.htmlFor = slider[0].id;
+                });
+            }
+
+            if (fmt && el.data('bubble') === true) {
+                bubble = $('<div class="range-value" aria-hidden="true"><div class="range-value-inner text-nowrap"></div></div>');
+                slider.after(bubble);
+            }
+
+            const options = slider[0].list?.options;
+            if (options?.length) {
+                const min = Number(slider.prop('min') || 0);
+                const max = Number(slider.prop('max') || 100);
+                const labels = new Map();
+                for (const option of options) {
+                    const value = Number(option.value);
+                    if (!option.value.trim() || !Number.isFinite(value) || value < min || value > max || labels.has(value)) continue;
+                    // Keep the first label at each position; labels are always inserted as text.
+                    valueDecoder.innerHTML = option.label;
+                    labels.set(value, valueDecoder.value);
+                }
+                if (labels.size && Number.isFinite(min) && Number.isFinite(max) && max > min) {
+                    // Include empty boundary intervals so inner-only ticks retain their true positions.
+                    const positions = [...new Set([min, ...labels.keys(), max])].sort((a, b) => a - b);
+                    const columns = positions.slice(1).map((value, i) => `${100 * ((value - positions[i]) / (max - min))}fr`);
+                    const ticks = $('<div class="form-range-ticks" aria-hidden="true"></div>')
+                        .css('grid-template-columns', [...columns, '0'].join(' '));
+                    positions.forEach((value, i) => {
+                        if (!labels.has(value)) return;
+                        const tick = $('<div class="form-range-tick"></div>')
+                            .attr('data-value', labels.get(value))
+                            .css('grid-column', i + 1)
+                            .toggleClass('form-range-tick-start', value === min)
+                            .toggleClass('form-range-tick-end', value === max)
+                            .appendTo(ticks);
+                        $('<span class="form-range-tick-label"></span>').text(labels.get(value)).appendTo(tick);
+                    });
+                    slider.parent().append(ticks);
+                }
+            }
+
+            slider.on('input', (e) => {
+                if (self.isUnspecified()) {
+                    setUnspecified(false);
+                }
+
+                updateSlider(e);
+            });
+
+            badge.on('click', () => {
+                self.setValue(fromPosition(slider.val()));
+            });
+
+            resetBtn.on('click', (e) => {
+                e.preventDefault();
+                self.reset();
+            });
 
             updateSlider();
         };
@@ -93,4 +160,3 @@
     };
 
 })(jQuery, this, document);
-

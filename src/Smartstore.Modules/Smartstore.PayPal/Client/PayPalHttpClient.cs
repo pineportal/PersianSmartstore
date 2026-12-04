@@ -9,7 +9,6 @@ using Smartstore.Core.Catalog.Pricing;
 using Smartstore.Core.Catalog.Products;
 using Smartstore.Core.Checkout.Cart;
 using Smartstore.Core.Checkout.Orders;
-using Smartstore.Core.Checkout.Payment;
 using Smartstore.Core.Checkout.Shipping;
 using Smartstore.Core.Checkout.Tax;
 using Smartstore.Core.Common;
@@ -244,10 +243,10 @@ public class PayPalHttpClient
 
         var logoUrl = store.LogoMediaFileId != 0 ? await _mediaService.GetUrlAsync(store.LogoMediaFileId, 0, store.GetBaseUrl(), false) : string.Empty;
 
-        paymentData.TryGetValueAs<string>("PayPalInvoiceBirthdate", out var birthDate);
+        paymentData.TryGetValueAs<DateTime>("PayPalInvoiceBirthdate", out var birthDate);
         paymentData.TryGetValueAs<string>("PayPalInvoicePhoneNumber", out var phoneNumber);
 
-        if (!paymentData.TryGetValueAs<string>("ClientMetaId", out var clientMetaId))
+        if (!paymentData.TryGetAndConvertValue<string>("ClientMetaId", out var clientMetaId))
         {
             return null;
         }
@@ -269,8 +268,8 @@ public class PayPalHttpClient
                         GivenName = customer.BillingAddress.FirstName,
                         Surname = customer.BillingAddress.LastName
                     },
-                    Email = customer.BillingAddress.Email,
-                    BirthDate = birthDate,
+                    Email = customer.BillingAddress.Email.NullEmpty() ?? customer.Email,
+                    BirthDate = birthDate.ToString("yyyy-MM-dd"),
                     Phone = new PhoneMessage
                     {
                         NationalNumber = phoneNumber,
@@ -710,7 +709,7 @@ public class PayPalHttpClient
         // INFO: We must execute the following code also for cart pages in case of customer backward navigation,
         // where shipping method might be set or discounts might be applied
 
-        var cartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(cart);
+        var cartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(cart, ShoppingCartTotalOptions.Default);
 
         // Discount
         var orderTotalDiscountAmount = new Money();

@@ -1,0 +1,268 @@
+﻿@{
+    Layout = null;
+
+    var fileman = "~/lib/fileman/";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Fileman</title>
+    <meta property="sm:root" content="@Url.Content("~/")" />
+    <script>
+         var fileman_root = '@Url.Content("~/admin/filebrowser/")';
+         var fileman_assets_root = '@Url.Content(fileman)';
+    </script>
+
+    <zone name="stylesheets" preview-tag="meta">
+        <link rel="stylesheet" href="~/bundle/css/admin-theme.css" />
+        <link rel="stylesheet" href="~/bundle/css/fileman.css" />
+    </zone>
+
+    <zone name="head_scripts" preview-tag="meta"></zone>
+</head>
+<body>
+    <table cellpadding="0" cellspacing="0" id="wraper">
+        <tr>
+            <td valign="top" class="pnlDirs" id="dirActions">
+                <div class="actions btn-toolbar d-flex flex-nowrap gap-1 p-2">
+                    <button type="button" class="btn btn-sm btn-light" id="btnAddDir" title="Create new directory" onclick="addDir()" data-lang-v="CreateDir" data-lang-t="T_CreateDir">
+                        <icon name="plus"  />
+                        <span>Create</span>
+                    </button>
+
+                    <div class="hstack gap-1 ml-auto">
+                        <button type="button" class="btn btn-sm btn-light btn-icon" id="btnRenameDir" title="Rename directory" onclick="renameDir()" data-lang-v="RenameDir" data-lang-t="T_RenameDir">
+                            <icon name="pen"  />
+                            <span class="d-none">Rename</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light btn-to-danger btn-icon" id="btnDeleteDir" title="Delete selected directory" onclick="deleteDir()" data-lang-v="DeleteDir" data-lang-t="T_DeleteDir">
+                            <icon name="trash" />
+                            <span class="d-none">Delete</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="pnlLoadingDirs" class="p-3">
+                    <div>Loading directories...</div>
+                    <icon name="spinner" class="icon-spin" />
+                </div>
+                <div class="scrollPane">
+                    <ul id="pnlDirList" class="mt-2 clearfix"></ul>
+                </div>
+            </td>
+            <td valign="top" id="fileActions">
+                <input type="hidden" id="hdViewType" value="list">
+                <input type="hidden" id="hdOrder" value="asc">
+                <div class="actions btn-toolbar d-flex flex-wrap gap-2 p-2">
+                    <div class="hstack gap-1 border-right pr-2">
+                        <button type="button" class="btn btn-sm btn-light" id="btnAddFile" title="Upload files" onclick="addFileClick()" data-lang-v="AddFile" data-lang-t="T_AddFile">
+                            <icon name="upload" />
+                            <span class="d-none d-lg-inline">Add file</span>
+                        </button>
+                    </div>
+                    <div class="hstack gap-1 d-none d-xl-inline-flex border-right pr-2">
+                        <button type="button" class="btn btn-sm btn-light btn-icon" id="btnPreviewFile" title="Preview selected file" onclick="previewFile()" data-lang-v="Preview" data-lang-t="T_Preview">
+                            <icon name="eye"  />
+                            <span class="d-none">Preview</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light btn-icon" id="btnRenameFile" title="Rename selected file" onclick="renameFile()" data-lang-v="RenameFile" data-lang-t="T_RenameFile">
+                            <icon name="pen"  />
+                            <span class="d-none">Rename</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light btn-icon" id="btnDownloadFile" title="Download selected file" onclick="downloadFile()" data-lang-v="DownloadFile" data-lang-t="T_DownloadFile">
+                            <icon name="download"  />
+                            <span class="d-none">Download</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light btn-icon btn-to-danger" id="btnDeleteFile" title="Delete selected file" onclick="deleteFile()" data-lang-v="DeleteFile" data-lang-t="T_DeleteFile">
+                            <icon name="trash" />
+                            <span class="d-none">Delete</span>
+                        </button>
+                    </div>
+                    <div class="hstack gap-1">
+                        <button type="button" class="btn btn-sm btn-light btn-icon btn-view" id="btnListView" title="List view" onclick="switchView('list')" data-lang-t="T_ListView">
+                            <icon name="list"  />
+                            <span class="d-none">List view</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light btn-icon btn-view" id="btnThumbView" title="Thumbnails view" onclick="switchView('thumb')" data-lang-t="T_ThumbsView">
+                            <icon name="grid"  />
+                            <span class="d-none">Thumbnails view</span>
+                        </button>
+                    </div>
+                    <div class="sort-filter hstack gap-1">
+                        <select id="ddlOrder" class="form-control form-control-sm mr-1" onchange="sortFiles()">
+                            <option value="name" data-lang="Name_asc">&uarr;&nbsp;&nbsp;Name</option>
+                            <option value="size" data-lang="Size_asc">&uarr;&nbsp;&nbsp;Size</option>
+                            <option value="time" data-lang="Date_asc">&uarr;&nbsp;&nbsp;Date</option>
+                            <option value="name_desc" data-lang="Name_desc">&darr;&nbsp;&nbsp;Name</option>
+                            <option value="size_desc" data-lang="Size_desc">&darr;&nbsp;&nbsp;Size</option>
+                            <option value="time_desc" data-lang="Date_desc">&darr;&nbsp;&nbsp;Date</option>
+                        </select>
+
+                        <input type="text" class="form-control form-control-sm d-none d-lg-inline-block" placeholder="@Html.Raw(T("Common.Search") + "...")" id="txtSearch" onkeyup="filterFiles()" onchange="filterFiles()" />
+                    </div>
+                    <div class="hstack gap-1">
+                        <button type="button" class="btn btn-sm btn-light btn-to-primary" id="btnSelectFile" title="Select highlighted file" onclick="setFile()" data-lang-v="SelectFile" data-lang-t="T_SelectFile">
+                            <icon name="check"  />
+                            <span>Select</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="pnlFiles">
+                    <div class="scrollPane">
+                        <div id="pnlLoading" class="p-2">
+                            <div class="text-muted" data-lang="LoadingFiles">Loading files...</div>
+                            <div class="progress mt-2" style="width: 200px">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div id="pnlEmptyDir" class="p-2 text-muted" data-lang="DirIsEmpty">
+                            This folder is empty
+                        </div>
+                        <div id="pnlSearchNoFiles" class="text-muted p-2" data-lang="NoFilesFound">
+                            No files found
+                        </div>
+                        <ul id="pnlFileList" class="clearfix"></ul>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="bottomLine">
+            </td>
+            <td class="bottomLine">
+                <div id="pnlStatus">Status bar</div>
+            </td>
+        </tr>
+    </table>
+    <!-- Forms and other components -->
+    <iframe name="frmUploadFile" width="0" height="0" style="display:none;border:0;"></iframe>
+    <div id="dlgAddFile" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="dlgAddFileTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dlgAddFileTitle"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="@T("Common.Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <form name="addfile" id="frmUpload" method="post" target="frmUploadFile" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="d" id="hdDir" />
+                        <div class="form">
+                            <br />
+                            <input class="mb-2" type="file" name="files[]" id="fileUploads" onchange="listUploadFiles(this.files)" multiple="multiple" />
+                            <div id="uploadResult"></div>
+                            <div class="uploadFilesList">
+                                <div id="uploadFilesList"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+    <div id="menuFile" class="dropdown-menu">
+        <a href="#" class="dropdown-item" onclick="setFile()" data-lang="SelectFile" id="mnuSelectFile">
+            <icon name="check" class="icon-fw" />
+            <span>Select</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="previewFile()" data-lang="Preview" id="mnuPreview">
+            <icon name="eye" class="icon-fw" />
+            <span>Preview</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="downloadFile()" data-lang="DownloadFile" id="mnuDownload">
+            <icon name="download" class="icon-fw" />
+            <span>Download</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="#" class="dropdown-item" onclick="cutFile()" data-lang="Cut" id="mnuFileCut">
+            <icon name="cut" class="icon-fw" />
+            <span>Cut</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="copyFile()" data-lang="Copy" id="mnuFileCopy">
+            <icon name="copy" class="icon-fw" />
+            <span>Copy</span>
+        </a>
+        <a href="#" class="dropdown-item paste disabled" onclick="return pasteToFiles(event, this)" data-lang="Paste" id="mnuFilePaste">
+            <icon name="clipboard" class="icon-fw" />
+            <span>Paste</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="#" class="dropdown-item" onclick="renameFile()" data-lang="RenameFile" id="mnuRenameFile">
+            <icon name="pen" class="icon-fw" />
+            <span>Rename</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="deleteFile()" data-lang="DeleteFile" id="mnuDeleteFile">
+            <icon name="trash" fw="true" />
+            <span>Delete</span>
+        </a>
+    </div>
+    <div id="menuDir" class="dropdown-menu">
+        <a href="#" class="dropdown-item" onclick="addDir()" data-lang="T_CreateDir" id="mnuCreateDir">
+            <icon name="plus" class="icon-fw" />
+            <span>Create new</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="downloadDir()" data-lang="Download" id="mnuDownloadDir">
+            <icon name="download" class="icon-fw" />
+            <span>Download</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="#" class="dropdown-item" onclick="cutDir()" data-lang="Cut" id="mnuDirCut">
+            <icon name="cut" class="icon-fw" />
+            <span>Cut</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="copyDir()" data-lang="Copy" id="mnuDirCopy">
+            <icon name="copy" class="icon-fw" />
+            <span>Copy</span>
+        </a>
+        <a href="#" class="dropdown-item paste disabled" onclick="return pasteToDirs(event, this)" data-lang="Paste" id="mnuDirPaste">
+            <icon name="clipboard" class="icon-fw" />
+            <span>Paste</span>
+        </a>
+        <div class="dropdown-divider"></div>
+        <a href="#" class="dropdown-item" onclick="renameDir()" data-lang="RenameDir" id="mnuRenameDir">
+            <icon name="pen" class="icon-fw" />
+            <span>Rename</span>
+        </a>
+        <a href="#" class="dropdown-item" onclick="deleteDir()" data-lang="DeleteDir" id="mnuDeleteDir">
+            <icon name="trash" fw="true" />
+            <span>Delete</span>
+        </a>
+    </div>
+    <div id="pnlRenameFile" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="pnlRenameFileTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pnlRenameFileTitle"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="@T("Common.Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="txtFileName" class="form-control">
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+    <div id="pnlDirName" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="pnlDirNameTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pnlDirNameTitle"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="@T("Common.Close")"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="txtDirName" class="form-control">
+                </div>
+                <div class="modal-footer"></div>
+            </div>
+        </div>
+    </div>
+    <zone name="scripts">
+        <script src="~/bundle/js/jquery.js"></script>
+        <script src="~/bundle/js/fileman.js"></script>
+        <script src="~/lib/fileman/lang/{lang}.js" charset="utf-8" sm-locale-for="WorkContext.WorkingLanguage"></script>
+    </zone>
+
+</body>
+</html>

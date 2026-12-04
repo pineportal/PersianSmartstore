@@ -36,7 +36,8 @@ public class CustomerSettings : ISettings
     public PasswordFormat DefaultPasswordFormat { get; set; } = PasswordFormat.Hashed;
 
     /// <summary>
-    /// Gets or sets a customer password format (SHA1, MD5) when passwords are hashed.
+    /// Gets or sets the algorithm used to verify legacy password hashes (for example SHA1).
+    /// Preserve this setting until all legacy hashes have been upgraded.
     /// </summary>
     public string HashedPasswordFormat { get; set; } = "SHA1";
 
@@ -288,4 +289,16 @@ public class CustomerSettings : ISettings
     /// Identifier of a customer role that new registered customers will be assigned to.
     /// </summary>
     public int? RegisterCustomerRoleId { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether usernames are used as login identifiers or public aliases.
+    /// </summary>
+    public bool SupportsUsernames()
+        => CustomerLoginType != CustomerLoginType.Email || CustomerNameFormat == CustomerNameFormat.ShowUsernames;
+
+    /// <summary>
+    /// Gets a value indicating whether usernames can be edited.
+    /// </summary>
+    public bool CanEditUsernames()
+        => AllowUsersToChangeUsernames && SupportsUsernames();
 }

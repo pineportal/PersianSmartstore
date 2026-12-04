@@ -1,59 +1,40 @@
 /// <reference path="references.scss" />
 
-.alert > *:last-child {
-    margin-bottom: 0;
-}
-
 .alert a:not(.btn):not(.link-dnn) {
     @extend .link-duu;
     @extend .link-transition;
 }
 
-.alert-info, 
-.alert-danger, 
-.alert-success, 
-.alert-warning {
-    --alert-icon-bg: rgba(var(--alert-base-rgb), 1);
-    --alert-icon-bg-rgb: var(--alert-base-rgb);
-    --alert-icon-color: var(--alert-bg);
-    --alert-icon-content: "\f129"; // info
+.alert {
+    border-left-width: 4px;
+    border-left-color: rgba(var(--alert-base-rgb), 1);
 
-	padding-inline-start: 4rem;
-	line-height: 1.5;
-	border-width: 0;
+    &.fade {
+        transform-origin: top center;
 
-    // Left icon box
-	&:before {
-		display: block;
-		position: absolute;
-		content: ' ';
-		left: 0;
-		top: 0;
-		bottom: 0;
-		width: 3rem;
-		z-index: 1;
-        background-color: var(--alert-icon-bg);
-        @include border-left-radius(var(--border-radius, var(--alert-border-radius)));
-	}
+        &:not(.show) {
+            scale: $fade-scale;
+            translate: $fade-translate;
+        }
+    }
+}
 
-    // Icon
-	&:after {
-		display: block;
-		position: absolute;
-		color: var(--alert-icon-color);
-        @include fontawesome-font(var(--alert-icon-content), regular);
-		inset-inline-start: 0;
-		top: 50%;
-		font-size: 24px;
-		width: 3rem;
-		text-align: center;
-		transform: translateY(-50%);
-		z-index: 2;
-	}
+@if ($enable-alert-icons) {
+    .alert-info, 
+    .alert-danger, 
+    .alert-success, 
+    .alert-warning {
+        @include alert-iconic;
+    }
+}
+@else {
+    .alert-iconic {
+        @include alert-iconic;
+    }
 }
 
 .alert-info {
-    --alert-icon-content: "\f129"; // info
+    --alert-icon-mask: var(--icon-mask-alert-info);
 
     @if $alert-info-is-primary {
         // info should have primary color
@@ -70,17 +51,17 @@
 }
 
 .alert-danger {
-    --alert-icon-content: "\f071"; // exclamation-triangle
+    --alert-icon-mask: var(--icon-mask-alert-danger);
     @include bg-color-vars(danger-bg-subtle);
 }
 
 .alert-success {
-    --alert-icon-content: "\f00c"; // check
+    --alert-icon-mask: var(--icon-mask-alert-success);
     @include bg-color-vars(success-bg-subtle);
 }
 
 .alert-warning {
-    --alert-icon-content: "\f12a"; // exclamation
+    --alert-icon-mask: var(--icon-mask-alert-warning);
     @include bg-color-vars(warning-bg-subtle);
 }
 
@@ -93,6 +74,7 @@
 	margin-top: 0 !important;
 }
 
-.alert > *:last-child {
+.alert > *:last-child,
+.alert .text-expander-content > :last-child {
 	margin-bottom: 0 !important;
 }

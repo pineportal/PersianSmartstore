@@ -14,19 +14,21 @@
         <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.0" />
         <PackageReference Include="DotLiquid" Version="2.3.197" />
         <PackageReference Include="ExcelDataReader" Version="3.8.0" />
-        <PackageReference Include="FluentFTP" Version="54.2.0" />
+        <PackageReference Include="FluentFTP" Version="55.1.0" />
         <PackageReference Include="FluentMigrator" Version="8.0.1" />
         <PackageReference Include="FluentMigrator.Runner.MySql" Version="8.0.1" />
         <PackageReference Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
         <PackageReference Include="FluentMigrator.Runner.SQLite" Version="8.0.1" />
         <PackageReference Include="FluentMigrator.Runner.SqlServer" Version="8.0.1" />
-        <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
-        <PackageReference Include="HtmlSanitizer" Version="9.1.893-beta" />
+        <PackageReference Include="FluentValidation" Version="12.1.1" />
+        <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
         <PackageReference Include="LumenWorksCsvReader" Version="4.0.0" />
         <PackageReference Include="MaxMind.Db" Version="5.1.0" />
         <PackageReference Include="MaxMind.GeoIP2" Version="6.0.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.8" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.8" />
+        <!-- Override the older SqlClient minimum from FluentMigrator for all Core consumers. -->
+        <PackageReference Include="Microsoft.Data.SqlClient" Version="$(SmartstoreSqlClientVersion)" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
         <PackageReference Include="Parlot" Version="1.5.7" />
         <PackageReference Include="Polly" Version="8.6.6" />
         <PackageReference Include="Portable.BouncyCastle" Version="1.9.0" />
@@ -38,7 +40,7 @@
         <PackageReference Include="Serilog.Sinks.PeriodicBatching" Version="5.0.0" />
         <PackageReference Include="System.ClientModel" Version="1.10.0" />
         <PackageReference Include="System.Linq.Dynamic.Core" Version="1.7.2" />
-        <PackageReference Include="System.Memory.Data" Version="10.0.8" />
+        <PackageReference Include="System.Memory.Data" Version="11.0.0" />
         <PackageReference Include="System.ServiceModel.Http" Version="10.0.652802" />
     </ItemGroup>
 

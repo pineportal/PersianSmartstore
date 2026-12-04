@@ -1,0 +1,47 @@
+@using Smartstore.Admin.Models.Customers
+@model IReadOnlyList<DashboardContactRequestModel>
+
+<div class="report">
+    <div class="report-title-row">
+        <div class="report-title">@T("Admin.Dashboard.ContactRequests")</div>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="p-3 mb-0">@T("Admin.Dashboard.ContactRequests.Empty")</p>
+    }
+    else
+    {
+        <div class="table-responsive table-dashboard">
+            <table class="table small table-hover table-prevent-overflow">
+                <thead>
+                    <tr>
+                        <th class="display-row">#</th>
+                        <th>@T("Common.Email")</th>
+                        <th>@T("Common.Date")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td class="display-row" title="@request.MessageId">
+                                <a asp-area="Admin" asp-controller="QueuedEmail" asp-action="Edit" asp-route-id="@request.MessageId">@request.MessageId</a>
+                            </td>
+                            <td class="display-row">
+                                @if (request.Email.HasValue())
+                                {
+                                    <a href="mailto:@request.Email" title="@request.Email">@request.Email</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td class="text-nowrap">@request.CreatedOn</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -5,14 +5,10 @@
 
 @{
     var cultures = CultureInfo.GetCultures(CultureTypes.SpecificCultures).ToSelectListItems();
-
-    var roundOrderTotalDenominators = new List<SelectListItem>
-    {
-        new() { Text = 0.05.ToString("F"), Value = "0.05" },
-        new() { Text = 0.10.ToString("F"), Value = "0.10" },
-        new() { Text = 0.50.ToString("F"), Value = "0.50" },
-        new() { Text = 1.00.ToString("F"), Value = "1.00" }
-    };
+    string unspecified = T("Common.Unspecified").Value;
+    var exchangeCurrency = CommonServices.CurrencyService.PrimaryExchangeCurrency;
+    bool showRateEquation = exchangeCurrency != null && Model.Id != exchangeCurrency.Id;
+    string ratePrefix = showRateEquation ? $"1 {exchangeCurrency.CurrencyCode} =" : null;
 }
 
 <div asp-validation-summary="All"></div>
@@ -64,7 +60,7 @@
                     <smart-label asp-for="Rate" />
                 </div>
                 <div class="adminData">
-                    <editor asp-for="Rate" />
+                    <editor asp-for="Rate" sm-prefix="@ratePrefix" sm-postfix="@(showRateEquation ? Html.Encode(Model.CurrencyCode.NullEmpty() ?? unspecified) : null)" />
                     <span asp-validation-for="Rate"></span>
                 </div>
             </div>
@@ -143,13 +139,25 @@
                     </div>
                 </div>
             </div>
-            <div sm-if="Model.Id > 0" class="adminRow">
-                <div class="adminTitle">
-                    <smart-label asp-for="CreatedOn" />
+            <div sm-if="Model.Id > 0">
+                <div class="adminRow">
+                    <div class="adminTitle">
+                        <smart-label asp-for="CreatedOn" />
+                    </div>
+                    <div class="adminData">
+                        <div class="form-control-plaintext">
+                            @Html.DisplayFor(model => model.CreatedOn)
+                        </div>
+                    </div>
                 </div>
-                <div class="adminData">
-                    <div class="form-control-plaintext">
-                        @Html.DisplayFor(model => model.CreatedOn)
+                <div class="adminRow">
+                    <div class="adminTitle">
+                        <smart-label asp-for="UpdatedOn" />
+                    </div>
+                    <div class="adminData">
+                        <div class="form-control-plaintext">
+                            @Html.DisplayFor(model => model.UpdatedOn)
+                        </div>
                     </div>
                 </div>
             </div>
@@ -226,7 +234,12 @@
                         <smart-label asp-for="RoundOrderTotalDenominator" />
                     </div>
                     <div class="adminData">
-                        <select asp-for="RoundOrderTotalDenominator" asp-items="roundOrderTotalDenominators" class="autowidth" style="width: 150px"></select>
+                        <select asp-for="RoundOrderTotalDenominator" class="autowidth" style="width: 150px">
+                            @foreach (var denominator in new decimal[] { 0.05m, 0.1m, 0.5m, 1.0m })
+                            {
+                                <option value="@denominator.ToStringInvariant()" selected="@(Model.RoundOrderTotalDenominator == denominator)">@denominator.ToString("F")</option>
+                            }
+                        </select>
                         <span asp-validation-for="RoundOrderTotalDenominator"></span>
                     </div>
                 </div>
@@ -264,6 +277,12 @@
 
 <script sm-target-zone="scripts" sm-minify="true" data-origin="currency-edit">
     $(function () {
+        $('#@Html.IdFor(x => x.CurrencyCode)').on('input', function () {
+            const currencyCode = this.value.trim() || @Json.Serialize(unspecified);
+            const rateGroup = $('#@Html.IdFor(x => x.Rate)').closest('.numberinput-group');
+            rateGroup.find('.numberinput-postfix').text(currencyCode);
+        });
+
         $('#@(Html.IdFor(x => x.RoundOrderItemsEnabled))').change(function () {
             var val = $(this).val().toLowerCase();
             $('#round-order-items').toggle(val === 'true');

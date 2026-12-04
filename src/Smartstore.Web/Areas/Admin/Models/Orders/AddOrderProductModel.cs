@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Smartstore.Core.Catalog.Attributes;
 using Smartstore.Core.Catalog.Products;
 using Smartstore.Core.Checkout.GiftCards;
+using Smartstore.Core.Checkout.Orders;
 using Smartstore.Web.Rendering.Choices;
 
 namespace Smartstore.Admin.Models.Orders;
@@ -26,8 +28,10 @@ public partial class AddOrderProductModel : ModelBase
     public decimal PriceExclTax { get; set; }
 
     [LocalizedDisplay("*TaxRate")]
+    [AdditionalMetadata("min", 0)]
     public decimal TaxRate { get; set; }
 
+    [AdditionalMetadata("min", 1)]
     [LocalizedDisplay("*Quantity")]
     public int Quantity { get; set; } = 1;
 
@@ -42,9 +46,7 @@ public partial class AddOrderProductModel : ModelBase
         => GiftCardQueryItem.CreateKey(ProductId, 0, null);
 
     public GiftCardModel GiftCard { get; set; } = new();
-
-    public List<ProductVariantAttributeModel> ProductVariantAttributes { get; set; } = new();
-
+    public List<ProductVariantAttributeModel> ProductVariantAttributes { get; set; } = [];
 
     public partial class ProductVariantAttributeModel : ChoiceModel
     {
@@ -66,9 +68,10 @@ public partial class AddOrderProductModel : ModelBase
                 ? $"{QuantityInfo} x {Name}"
                 : Name;
 
-            if (PriceAdjustment.HasValue())
+            var priceAdjustment = GetPriceAdjustmentText();
+            if (priceAdjustment.HasValue())
             {
-                label += PriceAdjustment;
+                label += $" ({priceAdjustment})";
             }
 
             return label;
@@ -98,3 +101,21 @@ public partial class AddOrderProductModel : ModelBase
         public string Message { get; set; }
     }
 }
+
+record class AddOrderProductData
+{
+    public Order Order { get; set; }
+    public Product Product { get; set; }
+    public ProductVariantAttributeSelection Selection { get; set; }
+    public GiftCardInfo GiftCardInfo { get; set; }
+}
+
+public partial class AddOrderProductModelValidator : SmartValidator<AddOrderProductModel>
+{
+    public AddOrderProductModelValidator()
+    {
+        RuleFor(x => x.Quantity).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.TaxRate).GreaterThanOrEqualTo(0);
+    }
+}
+

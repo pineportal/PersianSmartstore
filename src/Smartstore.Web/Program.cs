@@ -16,7 +16,6 @@ global using Smartstore.Domain;
 global using Smartstore.Engine;
 global using Smartstore.Web.Components;
 global using Smartstore.Web.Controllers;
-global using Smartstore.Web.Filters;
 global using Smartstore.Web.Modelling;
 global using EntityState = Smartstore.Data.EntityState;
 using System.Reflection;
@@ -156,7 +155,7 @@ bool IsDevEnvironment()
     if (System.Diagnostics.Debugger.IsAttached)
         return true;
 
-    // if there's a 'Smartstore.sln' in one of the parent folders,
+    // if there's a 'Smartstore.slnx' in one of the parent folders,
     // then we're likely in a dev environment
     if (CommonHelper.FindSolutionRoot(Directory.GetCurrentDirectory()) != null)
         return true;

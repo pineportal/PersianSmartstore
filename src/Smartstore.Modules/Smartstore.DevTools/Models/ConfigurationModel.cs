@@ -1,8 +1,12 @@
-﻿namespace Smartstore.DevTools.Models;
+﻿using Smartstore.IconKit;
+
+namespace Smartstore.DevTools.Models;
 
 [LocalizedDisplay("Plugins.Developer.DevTools.")]
 public class ConfigurationModel : ModelBase
 {
+    public IconCacheSummary IconCache { get; set; }
+
     [LocalizedDisplay("*EnableMiniProfilerInPublicStore")]
     public bool EnableMiniProfilerInPublicStore { get; set; }
 

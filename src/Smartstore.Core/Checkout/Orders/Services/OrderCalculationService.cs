@@ -96,29 +96,51 @@ public partial class OrderCalculationService : IOrderCalculationService
 
     public Localizer T { get; set; } = NullLocalizer.Instance;
 
-    public virtual async Task<ShoppingCartTotal> GetShoppingCartTotalAsync(
+    [Obsolete("Use the overload accepting ShoppingCartTotalOptions instead.")]
+    public virtual Task<ShoppingCartTotal> GetShoppingCartTotalAsync(
         ShoppingCart cart,
         bool includeRewardPoints = true,
         bool includePaymentFee = true,
         bool includeCreditBalance = true,
+        bool? includeTax = null,
         ProductBatchContext batchContext = null,
         bool cache = true)
     {
-        Guard.NotNull(cart);
+        return GetShoppingCartTotalAsync(
+            cart,
+            new ShoppingCartTotalOptions
+            {
+                ApplyRewardPoints = includeRewardPoints,
+                IncludePaymentFee = includePaymentFee,
+                ApplyCreditBalance = includeCreditBalance,
+                IncludeTax = includeTax,
+                UseRequestCache = cache
+            },
+            batchContext);
+    }
 
-        var cacheKey = $"ordercalculation:carttotal:{cart.GetHashCode()}-{includeRewardPoints}-{includePaymentFee}-{includeCreditBalance}";
+    public virtual async Task<ShoppingCartTotal> GetShoppingCartTotalAsync(
+        ShoppingCart cart,
+        ShoppingCartTotalOptions options,
+        ProductBatchContext batchContext = null)
+    {
+        Guard.NotNull(cart);
+        Guard.NotNull(options);
+
+        var includeTax = options.IncludeTax ?? _workContext.TaxDisplayType == TaxDisplayType.IncludingTax;
+
+        var cacheKey = $"ordercalculation:carttotal:{cart.GetHashCode()}-{options.ApplyRewardPoints}-{options.IncludePaymentFee}-{options.ApplyCreditBalance}-{includeTax}";
 
         // INFO: CartTotalRule uses AsyncLock on this method! IRequestCache.Get would deadlock cart page.
-        if (cache && _requestCache.Contains(cacheKey))
+        if (options.UseRequestCache && _requestCache.Contains(cacheKey))
         {
             return _requestCache.Get<ShoppingCartTotal>(cacheKey, null);
         }
 
         var customer = cart.Customer;
-        var includeTax = _workContext.TaxDisplayType == TaxDisplayType.IncludingTax;
         var paymentMethodSystemName = customer != null ? customer.GenericAttributes.SelectedPaymentMethod : string.Empty;
 
-        var (cartTaxTotal, _) = await GetCartTaxTotalAsync(cart, includePaymentFee);
+        var (cartTaxTotal, _) = await GetCartTaxTotalAsync(cart, options.IncludePaymentFee);
         var cartTax = Round(includeTax ? 0m : cartTaxTotal);
 
         var subtotal = await GetCartSubtotalAsync(cart, false, batchContext);
@@ -130,7 +152,7 @@ public partial class OrderCalculationService : IOrderCalculationService
         var shipping = cartShipping != null ? Round(includeTax ? cartShipping.Tax.PriceGross : cartShipping.Tax.PriceNet) : Round(0m);
 
         var paymentFee = Round(0m);
-        if (includePaymentFee && paymentMethodSystemName.HasValue())
+        if (options.IncludePaymentFee && paymentMethodSystemName.HasValue())
         {
             var fee = await GetShoppingCartPaymentFeeAsync(cart, paymentMethodSystemName);
             if (fee.Amount != 0m)
@@ -201,7 +223,7 @@ public partial class OrderCalculationService : IOrderCalculationService
         var rewardPointsAmountConverted = 0m;
 
         if (_rewardPointsSettings.Enabled &&
-            includeRewardPoints &&
+            options.ApplyRewardPoints &&
             total > 0m &&
             customer != null &&
             customer.GenericAttributes.UseRewardPointsDuringCheckout)
@@ -237,7 +259,7 @@ public partial class OrderCalculationService : IOrderCalculationService
             totalConverted -= _roundingHelper.Round(rewardPointsAmountConverted);
 
             // Credit balance.
-            if (includeCreditBalance && customer != null && total > 0m)
+            if (options.ApplyCreditBalance && customer != null && total > 0m)
             {
                 var creditBalance = Round(customer.GenericAttributes.UseCreditBalanceDuringCheckout);
                 if (creditBalance.Amount > 0m)
@@ -293,7 +315,7 @@ public partial class OrderCalculationService : IOrderCalculationService
             }
         };
 
-        if (cache)
+        if (options.UseRequestCache)
         {
             _requestCache.Put(cacheKey, shoppingCartTotal);
         }
@@ -537,7 +559,7 @@ public partial class OrderCalculationService : IOrderCalculationService
                     switch (discount.DiscountType)
                     {
                         case DiscountType.AssignedToOrderTotal:
-                            cartTotal ??= await GetShoppingCartTotalAsync(cart);
+                            cartTotal ??= await GetShoppingCartTotalAsync(cart, ShoppingCartTotalOptions.Default);
                             appliedDiscount = cartTotal.AppliedDiscount;
                             apply = cartTotal.Total == null || appliedDiscount?.Id == discount.Id;
                             break;
@@ -701,18 +723,15 @@ public partial class OrderCalculationService : IOrderCalculationService
         // Checkout attributes.
         if (customer != null)
         {
-            var values = await _checkoutAttributeMaterializer.MaterializeCheckoutAttributeValuesAsync(customer.GenericAttributes.CheckoutAttributes);
-            if (values != null)
+            var checkoutAttributes = await _checkoutAttributeMaterializer.MaterializeCheckoutAttributesAsync(cart);
+            foreach (var value in checkoutAttributes.SelectedValues)
             {
-                foreach (var value in values)
-                {
-                    var attributeTax = await _taxCalculator.CalculateCheckoutAttributeTaxAsync(value, customer: customer);
+                var attributeTax = await _taxCalculator.CalculateCheckoutAttributeTaxAsync(value, customer: customer);
 
-                    subtotalWithoutDiscountNet += attributeTax.PriceNet;
-                    subtotalWithoutDiscountGross += attributeTax.PriceGross;
+                subtotalWithoutDiscountNet += attributeTax.PriceNet;
+                subtotalWithoutDiscountGross += attributeTax.PriceGross;
 
-                    result.TaxRates.Add(attributeTax.Rate.Rate, attributeTax.Amount);
-                }
+                result.TaxRates.Add(attributeTax.Rate.Rate, attributeTax.Amount);
             }
         }
 
@@ -1148,7 +1167,7 @@ public partial class OrderCalculationService : IOrderCalculationService
                 if (usePercentage)
                 {
                     // Percentage.
-                    Money? orderTotalWithoutPaymentFee = await GetShoppingCartTotalAsync(cart, includePaymentFee: false);
+                    Money? orderTotalWithoutPaymentFee = await GetShoppingCartTotalAsync(cart, new ShoppingCartTotalOptions { IncludePaymentFee = false });
                     if (orderTotalWithoutPaymentFee.HasValue)
                     {
                         paymentFee = orderTotalWithoutPaymentFee.Value.Amount * fixedFeeOrPercentage / 100m;

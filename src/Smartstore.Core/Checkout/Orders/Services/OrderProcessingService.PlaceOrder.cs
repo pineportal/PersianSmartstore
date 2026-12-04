@@ -1,4 +1,5 @@
-﻿using Smartstore.Core.Catalog.Attributes;
+﻿using System.Globalization;
+using Smartstore.Core.Catalog.Attributes;
 using Smartstore.Core.Catalog.Discounts;
 using Smartstore.Core.Catalog.Products;
 using Smartstore.Core.Checkout.Cart;
@@ -12,6 +13,7 @@ using Smartstore.Core.Localization;
 using Smartstore.Core.Logging;
 using Smartstore.Core.Stores;
 using Smartstore.Utilities;
+using MsLogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Smartstore.Core.Checkout.Orders;
 
@@ -19,25 +21,26 @@ public partial class OrderProcessingService : IOrderProcessingService
 {
     public virtual async Task<OrderPlacementResult> PlaceOrderAsync(
         ProcessPaymentRequest paymentRequest,
-        Dictionary<string, string> extraData,
         CancellationToken cancelToken = default)
     {
         Guard.NotNull(paymentRequest);
-
-        extraData ??= [];
 
         if (paymentRequest.OrderGuid == Guid.Empty)
         {
             paymentRequest.OrderGuid = Guid.NewGuid();
         }
 
+        var customer = await _db.Customers
+            .IncludeCustomerRoles()
+            .FindByIdAsync(paymentRequest.CustomerId, true, cancelToken);
+
         var ctx = new PlaceOrderContext
         {
             InitialOrder = await _db.Orders.FindByIdAsync(paymentRequest.InitialOrderId, true, cancelToken),
-            Customer = await _db.Customers
-                .IncludeCustomerRoles()
-                .FindByIdAsync(paymentRequest.CustomerId, true, cancelToken),
-            ExtraData = extraData,
+            Customer = customer,
+            CheckoutOrderData = paymentRequest.IsRecurringPayment
+                ? []
+                : customer?.GenericAttributes.CheckoutOrderData ?? [],
             PaymentRequest = paymentRequest
         };
 
@@ -84,7 +87,6 @@ public partial class OrderProcessingService : IOrderProcessingService
             {
                 return ctx.Result;
             }
-            ;
 
             // Also applies data (like discounts) required for saving associated data.
             await AddOrderItems(ctx);
@@ -97,7 +99,6 @@ public partial class OrderProcessingService : IOrderProcessingService
             {
                 return ctx.Result;
             }
-            ;
 
             // Email messages, order notes etc.
             await FinalizeOrderPlacement(ctx);
@@ -129,12 +130,91 @@ public partial class OrderProcessingService : IOrderProcessingService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Order processing failed");
             await transaction.RollbackAsync(cancelToken);
             ex.ReThrow();
         }
 
         return ctx.Result;
+    }
+
+    public virtual async Task<OrderPlacementResult> RecoverOrderAsync(OrderRecoveryData data, CancellationToken cancelToken = default)
+    {
+        Guard.NotNull(data);
+        Guard.IsPositive(data.StoreId);
+
+        var customer = await _db.Customers
+            .IncludeCustomerRoles()
+            .FindByIdAsync(data.CustomerId, true, cancelToken);
+        if (customer == null)
+        {
+            return CreateFailure(T("Customer.DoesNotExist"));
+        }
+
+        // Check if the current cart matches the cart that was used to pay it.
+        var cart = await _shoppingCartService.GetCartAsync(customer, ShoppingCartType.ShoppingCart, data.StoreId);
+        if (!cart.HasItems)
+        {
+            return CreateFailure(T("ShoppingCart.CartIsEmpty"));
+        }
+
+        // INFO: Order recovery deliberately uses the customer's current persisted addresses and
+        // selected shipping option. These values are not part of the cart hash because changing
+        // them should not prevent recovery of an already paid order.
+        // This means that a restored order may have different addresses and a different shipping
+        // method than an order created normally during checkout.
+
+        var currentCartHash = cart.GetHashCode();
+        if (data.CartHash == 0 || currentCartHash != data.CartHash)
+        {
+            return CreateFailure(T("Admin.Configuration.Payment.Methods.NoMatchingCartHash", currentCartHash, data.CartHash));
+        }
+
+        if (customer.Id != _workContext.CurrentCustomer.Id)
+        {
+            // Always use the customer who paid for the order. Otherwise, the system may calculate a different cart total.
+            _workContext.CurrentCustomer = customer;
+            await _workContext.InitializeAsync();
+        }
+
+        // Check if the current cart total matches the total that was paid.
+        var total = await _orderCalculationService.GetShoppingCartTotalAsync(cart, ShoppingCartTotalOptions.Default);
+        if (total.Total == null)
+        {
+            return CreateFailure(T("Order.CannotCalculateOrderTotal"));
+        }
+
+        var roundedTotal = _roundingHelper.Round(total.Total.Value);
+        if (data.PaidAmount == 0 || roundedTotal != data.PaidAmount)
+        {
+            return CreateFailure(T("Admin.Configuration.Payment.Methods.NoMatchingCartTotal", roundedTotal, data.PaidAmount));
+        }
+
+        try
+        {
+            var paymentRequest = new ProcessPaymentRequest
+            {
+                StoreId = data.StoreId,
+                CustomerId = data.CustomerId,
+                PaymentMethodSystemName = data.PaymentMethodSystemName,
+                OrderGuid = data.OrderGuid,
+                IsOrderRecovery = true
+            };
+
+            var result = await PlaceOrderAsync(paymentRequest, cancelToken);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            var isDuplicatePaymentReference = await IsDuplicatePaymentReferenceAsync(ex);
+            var msg = T(isDuplicatePaymentReference ? "Order.AlreadyExists" : "Order.PlaceOrderError", customer.Id);
+
+            Logger.Log(isDuplicatePaymentReference ? MsLogLevel.Warning : MsLogLevel.Error, ex, msg);
+
+            return CreateFailure(msg);
+        }
+
+        static OrderPlacementResult CreateFailure(string error)
+            => new() { Errors = [error] };
     }
 
     public virtual Task<(IList<string> Warnings, ShoppingCart Cart)> ValidateOrderPlacementAsync(
@@ -225,6 +305,14 @@ public partial class OrderProcessingService : IOrderProcessingService
                 }
             }
 
+            if (_shoppingCartSettings.ShowEsdRevocationWaiverBox
+                && cart.Items.Any(x => x.Item.Product?.IsEsd == true
+                    && customer.GenericAttributes.CheckoutOrderData?.ContainsKey(GetWithdrawalWaiverAcceptedOnKey(x.Item.ProductId)) != true))
+            {
+                warnings.Add(T("Checkout.EsdRevocationWaiverConfirmation.PleaseAgree"));
+                return (warnings, cart);
+            }
+
             // Order total validation.
             var totalValidation = await ValidateOrderTotalAsync(cart, customer.CustomerRoleMappings.Select(x => x.CustomerRole).ToArray());
             if (!totalValidation.IsAboveMinimum)
@@ -253,7 +341,7 @@ public partial class OrderProcessingService : IOrderProcessingService
                 return (warnings, cart);
             }
 
-            Money? cartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(cart, batchContext: batchContext);
+            Money? cartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(cart, ShoppingCartTotalOptions.Default, batchContext);
             if (!cartTotal.HasValue)
             {
                 warnings.Add(T("Order.CannotCalculateOrderTotal"));
@@ -432,6 +520,7 @@ public partial class OrderProcessingService : IOrderProcessingService
             var customerCurrencyId = customer.GenericAttributes.Get<int>(SystemCustomerAttributeNames.CurrencyId, storeId);
             var currencyTmp = await _db.Currencies.FindByIdAsync(customerCurrencyId, false);
             var customerCurrency = (currencyTmp?.Published ?? false) ? currencyTmp : _workingCurrency;
+            var checkoutAttributes = await _checkoutAttributeMaterializer.MaterializeCheckoutAttributesAsync(ctx.Cart);
 
             order.CustomerCurrencyCode = customerCurrency.CurrencyCode;
             order.CurrencyRate = customerCurrency.Rate / _primaryCurrency.Rate;
@@ -443,7 +532,7 @@ public partial class OrderProcessingService : IOrderProcessingService
                 : string.Empty;
 
             order.RawAttributes = customer.GenericAttributes.RawCheckoutAttributes;
-            order.CheckoutAttributeDescription = await _checkoutAttributeFormatter.FormatAttributesAsync(customer.GenericAttributes.CheckoutAttributes, customer);
+            order.CheckoutAttributeDescription = await _checkoutAttributeFormatter.FormatAttributesAsync(checkoutAttributes);
 
             if (ctx.CartRequiresShipping)
             {
@@ -487,14 +576,14 @@ public partial class OrderProcessingService : IOrderProcessingService
             order.CustomerLanguageId = _workContext.WorkingLanguage.Id;
         }
 
-        // Apply extra data.
-        if (ctx.ExtraData.TryGetValue(CheckoutWorkflow.CustomerCommentKey, out var customerComment))
+        // Apply checkout data.
+        if (ctx.CheckoutOrderData.TryGetValue(CheckoutWorkflow.CustomerCommentKey, out var customerComment))
         {
             order.CustomerOrderComment = customerComment;
         }
 
         if (_shoppingCartSettings.ThirdPartyEmailHandOver != CheckoutThirdPartyEmailHandOver.None
-            && ctx.ExtraData.TryGetValue(CheckoutWorkflow.AcceptThirdPartyEmailHandOverKey, out var acceptEmailHandOver))
+            && ctx.CheckoutOrderData.TryGetValue(CheckoutWorkflow.AcceptThirdPartyEmailHandOverKey, out var acceptEmailHandOver))
         {
             order.AcceptThirdPartyEmailHandOver = acceptEmailHandOver.ToBool();
         }
@@ -541,7 +630,7 @@ public partial class OrderProcessingService : IOrderProcessingService
             order.TaxRates = FormatTaxRates(taxRates);
 
             // Order total.
-            ctx.CartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(ctx.Cart, batchContext: ctx.BatchContext);
+            ctx.CartTotal = await _orderCalculationService.GetShoppingCartTotalAsync(ctx.Cart, ShoppingCartTotalOptions.Default, ctx.BatchContext);
             order.OrderTotal = ctx.CartTotal.Total.Value.Amount;
             order.OrderTotalRounding = ctx.CartTotal.ToNearestRounding.Amount;
             order.RefundedAmount = decimal.Zero;
@@ -720,6 +809,7 @@ public partial class OrderProcessingService : IOrderProcessingService
         order.PurchaseOrderNumber = pr.PurchaseOrderNumber;
         order.PaymentStatus = result.NewPaymentStatus;
         order.PaidDateUtc = result.NewPaymentStatus == PaymentStatus.Paid ? ctx.Now : null;
+        order.PaymentReferenceHashCode = result.PaymentReferenceHashCode == 0 ? null : result.PaymentReferenceHashCode;
     }
 
     private async Task AddOrderItems(PlaceOrderContext ctx)
@@ -740,13 +830,15 @@ public partial class OrderProcessingService : IOrderProcessingService
                     product,
                     ProductAttributeFormatOptions.Default,
                     ctx.Customer);
+                var essentialSpecAttributesInfo = _productAttributeFormatter.FormatSpecificationAttributes(
+                    await ctx.BatchContext.EssentialAttributes.GetOrLoadAsync(product.Id),
+                    ProductAttributeFormatOptions.Default);
 
                 var itemWeight = await _shippingService.GetCartItemWeightAsync(cartItem, false);
-                var displayDeliveryTime =
-                    _shoppingCartSettings.DeliveryTimesInShoppingCart != DeliveryTimesPresentation.None &&
-                    product.DeliveryTimeId.HasValue &&
-                    product.IsShippingEnabled &&
-                    product.DisplayDeliveryTimeAccordingToStock(_catalogSettings);
+                var displayDeliveryTime = _shoppingCartSettings.DeliveryTimesInShoppingCart != DeliveryTimesPresentation.None
+                    && product.DeliveryTimeId.HasValue
+                    && product.IsShippingEnabled
+                    && product.DisplayDeliveryTimeAccordingToStock(_catalogSettings);
 
                 // Product cost always in primary currency without tax.
                 var productCost = await _priceCalculationService.CalculateProductCostAsync(product, item.AttributeSelection);
@@ -771,6 +863,7 @@ public partial class OrderProcessingService : IOrderProcessingService
                     DiscountAmountInclTax = discountTax.PriceGross,
                     DiscountAmountExclTax = discountTax.PriceNet,
                     AttributeDescription = attributeDescription,
+                    EssentialSpecificationAttributesInfo = essentialSpecAttributesInfo,
                     RawAttributes = item.RawAttributes,
                     Quantity = item.Quantity,
                     DownloadCount = 0,
@@ -781,6 +874,12 @@ public partial class OrderProcessingService : IOrderProcessingService
                     DeliveryTimeId = product.GetDeliveryTimeIdAccordingToStock(_catalogSettings),
                     DisplayDeliveryTime = displayDeliveryTime
                 };
+
+                if (ctx.CheckoutOrderData.TryGetValue(GetWithdrawalWaiverAcceptedOnKey(item.ProductId), out var rawAcceptedOn)
+                    && DateTime.TryParseExact(rawAcceptedOn, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var acceptedOn))
+                {
+                    orderItem.WithdrawalWaiverAcceptedOn = acceptedOn.ToUniversalTime();
+                }
 
                 if (product.ProductType == ProductType.BundledProduct && cartItem.ChildItems != null)
                 {
@@ -797,8 +896,15 @@ public partial class OrderProcessingService : IOrderProcessingService
                             childItem.Item.Product,
                             new() { IncludePrices = false },
                             ctx.Customer);
+                        var childEssentialSpecAttributesInfo = _productAttributeFormatter.FormatSpecificationAttributes(
+                            await ctx.BatchContext.EssentialAttributes.GetOrLoadAsync(childItem.Item.ProductId),
+                            ProductAttributeFormatOptions.Default);
 
-                        var bundleItemData = childItem.Item.BundleItem.ToOrderData(childSubtotal.FinalPrice.Amount, childItem.Item.RawAttributes, attributesInfo);
+                        var bundleItemData = childItem.Item.BundleItem.ToOrderData(
+                            childSubtotal.FinalPrice.Amount,
+                            childItem.Item.RawAttributes,
+                            attributesInfo,
+                            childEssentialSpecAttributesInfo);
                         if (bundleItemData != null)
                         {
                             bundleItemDataList.Add(bundleItemData);
@@ -853,12 +959,14 @@ public partial class OrderProcessingService : IOrderProcessingService
                     PriceExclTax = oi.PriceExclTax,
                     TaxRate = oi.TaxRate,
                     AttributeDescription = oi.AttributeDescription,
+                    EssentialSpecificationAttributesInfo = oi.EssentialSpecificationAttributesInfo,
                     RawAttributes = oi.RawAttributes,
                     Quantity = oi.Quantity,
                     DiscountAmountInclTax = oi.DiscountAmountInclTax,
                     DiscountAmountExclTax = oi.DiscountAmountExclTax,
                     DownloadCount = 0,
                     IsDownloadActivated = false,
+                    WithdrawalWaiverAcceptedOn = oi.WithdrawalWaiverAcceptedOn,
                     LicenseDownloadId = 0,
                     ItemWeight = oi.ItemWeight,
                     BundleData = oi.BundleData,
@@ -904,6 +1012,9 @@ public partial class OrderProcessingService : IOrderProcessingService
 
         // INFO: CheckOrderStatus performs commit.
     }
+
+    internal static string GetWithdrawalWaiverAcceptedOnKey(int productId)
+        => "WithdrawalWaiverAcceptedOn:" + productId.ToStringInvariant();
 
     private async Task AddAssociatedData(PlaceOrderContext ctx)
     {
@@ -1030,7 +1141,7 @@ public partial class OrderProcessingService : IOrderProcessingService
 
         if (!pr.IsRecurringPayment && !pr.IsMultiOrder)
         {
-            ctx.Customer.ResetCheckoutData(pr.StoreId, true, true, true, true, true, true);
+            ctx.Customer.ResetCheckoutData(pr.StoreId, CheckoutDataResetFlags.All);
             await _shoppingCartService.DeleteCartAsync(ctx.Cart, false);
         }
 
@@ -1057,7 +1168,7 @@ public partial class OrderProcessingService : IOrderProcessingService
 
         // Newsletter subscription.
         if (_shoppingCartSettings.NewsletterSubscription != CheckoutNewsletterSubscription.None
-            && ctx.ExtraData.TryGetValue(CheckoutWorkflow.SubscribeToNewsletterKey, out var addSubscription))
+            && ctx.CheckoutOrderData.TryGetValue(CheckoutWorkflow.SubscribeToNewsletterKey, out var addSubscription))
         {
             var email = ctx.Customer.Email ?? ctx.Customer.Addresses?.FirstOrDefault()?.Email;
 
@@ -1091,7 +1202,7 @@ public partial class OrderProcessingService : IOrderProcessingService
         public Order Order { get; } = new();
         public Order InitialOrder { get; init; }
         public Customer Customer { get; init; }
-        public Dictionary<string, string> ExtraData { get; init; }
+        public Dictionary<string, string> CheckoutOrderData { get; init; }
         public ProcessPaymentRequest PaymentRequest { get; init; }
         public ShoppingCart Cart { get; set; }
         public ProductBatchContext BatchContext { get; set; }

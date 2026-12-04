@@ -18,11 +18,11 @@
 
 <p class="mb-1">
   {% if Customer.IsRegistered %}
-  	<b>{{ Customer.FullName }}</b>
+    <b>{{ Customer.FullName }}</b>
   {% elsif Message.SenderName %}
-  	<b>{{ Message.SenderName }}</b>
+    <b>{{ Message.SenderName | Escape }}</b>
   {% else %}
-  	<b>{{ Message.SenderEmail }}</b>
+    <b>{{ Message.SenderEmail | Escape }}</b>
   {% endif %}
   
   {% if Message.IsQuoteRequest %}
@@ -38,13 +38,13 @@
 
 <p>
   <b>E-Mail:</b><br />
-  <a href="mailto:{{ Message.SenderEmail }}">{{ Message.SenderEmail }}</a>
+  <a href="mailto:{{ Message.SenderEmail | Escape }}">{{ Message.SenderEmail | Escape }}</a>
 </p>
 
 {% if Message.SenderPhone %}
 <p>
   <b>Telefonnr.:</b><br />
-  <span>{{ Message.SenderPhone }}</span>
+  <span>{{ Message.SenderPhone | Escape }}</span>
 </p>
 {% endif %}
 

@@ -4,6 +4,7 @@ using Smartstore.Core.Checkout.GiftCards;
 using Smartstore.Core.Checkout.Orders;
 using Smartstore.Core.Checkout.Payment;
 using Smartstore.Core.Checkout.Shipping;
+using Smartstore.Core.Common.Services;
 using Smartstore.Core.Content.Media;
 using Smartstore.Core.Data;
 using Smartstore.Core.Identity;
@@ -36,7 +37,6 @@ public partial class MessageFactory : IMessageFactory
     private Dictionary<string, Func<Task<object>>> _testModelFactories;
 
     private readonly SmartDbContext _db;
-    private readonly ICommonServices _services;
     private readonly ITemplateEngine _templateEngine;
     private readonly ITemplateManager _templateManager;
     private readonly IMessageModelProvider _modelProvider;
@@ -46,13 +46,14 @@ public partial class MessageFactory : IMessageFactory
     private readonly EmailAccountSettings _emailAccountSettings;
     private readonly IMediaService _mediaService;
     private readonly IEventPublisher _eventPublisher;
+    private readonly INotifier _notifier;
+    private readonly IDateTimeHelper _dateTimeHelper;
     private readonly IStoreContext _storeContext;
     private readonly IWorkContext _workContext;
     private readonly OrderSettings _orderSettings;
 
     public MessageFactory(
         SmartDbContext db,
-        ICommonServices services,
         ITemplateEngine templateEngine,
         ITemplateManager templateManager,
         IMessageModelProvider modelProvider,
@@ -62,12 +63,13 @@ public partial class MessageFactory : IMessageFactory
         EmailAccountSettings emailAccountSettings,
         IMediaService mediaService,
         IEventPublisher eventPublisher,
+        INotifier notifier,
+        IDateTimeHelper dateTimeHelper,
         IStoreContext storeContext,
         IWorkContext workContext,
         OrderSettings orderSettings)
     {
         _db = db;
-        _services = services;
         _templateEngine = templateEngine;
         _templateManager = templateManager;
         _modelProvider = modelProvider;
@@ -77,6 +79,8 @@ public partial class MessageFactory : IMessageFactory
         _emailAccountSettings = emailAccountSettings;
         _mediaService = mediaService;
         _eventPublisher = eventPublisher;
+        _notifier = notifier;
+        _dateTimeHelper = dateTimeHelper;
         _storeContext = storeContext;
         _workContext = workContext;
         _orderSettings = orderSettings;
@@ -85,7 +89,7 @@ public partial class MessageFactory : IMessageFactory
     public Localizer T { get; set; } = NullLocalizer.Instance;
     public ILogger Logger { get; set; } = NullLogger.Instance;
 
-    public virtual async Task<CreateMessageResult> CreateMessageAsync(MessageContext messageContext, bool queue, params object[] modelParts)
+    public virtual async Task<CreateMessageResult> CreateMessageAsync(MessageContext messageContext, bool queueMessage, params object[] modelParts)
     {
         Guard.NotNull(messageContext);
 
@@ -178,7 +182,7 @@ public partial class MessageFactory : IMessageFactory
         // Create and add attachments (if any).
         await CreateAttachmentsAsync(qe, messageContext);
 
-        if (queue)
+        if (queueMessage)
         {
             // Put to queue.
             await QueueMessageAsync(messageContext, qe);
@@ -192,16 +196,7 @@ public partial class MessageFactory : IMessageFactory
         Guard.NotNull(messageContext);
         Guard.NotNull(queuedEmail);
 
-        // Publish event so that integrators can add attachments, alter the email etc.
-        await _eventPublisher.PublishAsync(new MessageQueuingEvent
-        {
-            QueuedEmail = queuedEmail,
-            MessageContext = messageContext,
-            MessageModel = messageContext.Model
-        });
-
-        _db.QueuedEmails.Add(queuedEmail);
-        await _db.SaveChangesAsync();
+        await _queuedEmailService.QueueEmailAsync(queuedEmail, messageContext);
     }
 
     private async Task<List<MailAddress>> RenderEmailAddressAsync(string email, MessageContext ctx, bool required = true)
@@ -235,7 +230,7 @@ public partial class MessageFactory : IMessageFactory
             }
 
             var ex2 = new InvalidOperationException($"Failed to parse email address for variable '{email}'. Value was '{parsed.EmptyNull()}': {ex.Message}", ex);
-            _services.Notifier.Error(ex2.Message);
+            _notifier.Error(ex2.Message);
             throw ex2;
         }
     }
@@ -439,7 +434,7 @@ public partial class MessageFactory : IMessageFactory
                 && order.OrderStatus >= OrderStatus.Complete
                 && order.CreatedOnUtc.AddDays(_orderSettings.MaxMessageOrderAgeInDays) < DateTime.UtcNow)
             {
-                var createdOnStr = _services.DateTimeHelper.ConvertToUserTime(order.CreatedOnUtc, DateTimeKind.Utc).ToHumanizedString(false);
+                var createdOnStr = _dateTimeHelper.ConvertToUserTime(order.CreatedOnUtc, DateTimeKind.Utc).ToHumanizedString(false);
                 Logger.Info(T("Admin.MessageTemplate.OrderTooOldForMessageInfo", ctx.MessageTemplateName, order.Id, createdOnStr));
 
                 return false;
@@ -499,7 +494,7 @@ public partial class MessageFactory : IMessageFactory
             { nameof(NewsletterSubscription), () => GetRandomEntity<NewsletterSubscription>(x => true) },
             { nameof(Campaign), () => GetRandomEntity<Campaign>(x => true) },
             { nameof(ReturnCase), () => GetRandomEntity<ReturnCase>(x => true) },
-            { nameof(OrderItem), () => GetRandomEntity<OrderItem>(x => !x.Order.Deleted) },
+            { nameof(OrderItem), () => GetRandomEntity<OrderItem>(x => !x.Order.Deleted && !x.Product.Deleted) },
             { nameof(GiftCard), () => GetRandomEntity<GiftCard>(x => true) },
             { nameof(ProductReview), () => GetRandomEntity<ProductReview>(x => !x.Product.Deleted && !x.Product.IsSystemProduct && x.Product.Visibility != ProductVisibility.Hidden && x.Product.Published) },
             { nameof(WalletHistory), () => GetRandomEntity<WalletHistory>(x => true) }
@@ -581,7 +576,7 @@ public partial class MessageFactory : IMessageFactory
         return [.. result];
     }
 
-    private async Task<object> GetModelFromExpressionAsync(string expression, IDictionary<string, object> models, Dictionary<string, Func<Task<object>>> factories)
+    private async Task<object> GetModelFromExpressionAsync(string expression, Dictionary<string, object> models, Dictionary<string, Func<Task<object>>> factories)
     {
         object currentModel = null;
         int dotIndex = 0;
@@ -721,6 +716,23 @@ public partial class MessageFactory : IMessageFactory
                 subscription.Active = true;
                 subscription.CreatedOnUtc = DateTime.UtcNow;
                 subscription.WorkingLanguageId = _workContext.WorkingLanguage.Id;
+
+                result = entity;
+            }
+            else if (entity is Order order)
+            {
+                order.OrderGuid = Guid.NewGuid();
+                order.OrderNumber = "1000";
+                order.StoreId = _storeContext.CurrentStore.Id;
+                order.CustomerLanguageId = _workContext.WorkingLanguage.Id;
+                order.CustomerCurrencyCode = _workContext.WorkingCurrency.CurrencyCode;
+                order.CurrencyRate = 1;
+                order.PaymentMethodSystemName = "{{ Order.PaymentMethodSystemName }}";
+                order.OrderStatus = OrderStatus.Pending;
+                order.PaymentStatus = PaymentStatus.Pending;
+                order.ShippingStatus = ShippingStatus.NotYetShipped;
+                order.CreatedOnUtc = DateTime.UtcNow;
+                order.UpdatedOnUtc = DateTime.UtcNow;
 
                 result = entity;
             }

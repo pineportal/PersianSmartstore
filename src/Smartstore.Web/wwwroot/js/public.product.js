@@ -12,6 +12,7 @@
         var meta = $.metadata ? $.metadata.get(element) : {};
         var opts = this.options = $.extend(true, {}, options, meta || {});
         var updating = false;
+        const swatchScrollPositions = new Map();
 
         this.init = function () {
             var opts = this.options;
@@ -40,7 +41,7 @@
 
                 let inputCtrl = $(this);
                 let inputId = inputCtrl.attr('id');
-                let isNumberInput = inputCtrl.parent(".numberinput-group").length > 0;
+                let isNumberInput = inputCtrl.closest(".numberinput-group").length > 0;
                 let isFileUpload = inputCtrl.data("fileupload");
                 let isDateTime = inputCtrl.hasClass("date-part");
                 let ctx = inputCtrl.closest('.update-container');
@@ -70,7 +71,13 @@
 
                         if (inputId) {
                             inputCtrl = ctx.find('#' + inputId);
-                            inputCtrl.trigger('focus');
+                            if (inputCtrl.is('.swatch-input')) {
+                                // Restoring focus must not override the row's restored scroll position.
+                                inputCtrl[0].focus({ preventScroll: true });
+                            }
+                            else {
+                                inputCtrl.trigger('focus');
+                            }
                         }
                     }
                 });
@@ -78,8 +85,56 @@
 
             self.initAssociatedProducts(associatedProducts);
 
+            // Track user scrolling so replacement markup can resume at the same position.
+            el[0].addEventListener('scroll', function (event) {
+                if (event.target.matches?.('.swatch-group-cards')) {
+                    const key = getSwatchScrollKey(event.target);
+                    key && swatchScrollPositions.set(key, event.target.scrollLeft);
+                }
+            }, true);
+
+            restoreSwatchScrollPositions(el);
+
+            el.on('shown.bs.collapse', function (event) {
+                // Hidden rows can only be measured after opening.
+                restoreSwatchScrollPositions($(event.target));
+            });
+
             return this;
         };
+
+        function getSwatchScrollKey(group) {
+            // Input names survive partial replacement and distinguish product/bundle attribute mappings.
+            return group.querySelector('.swatch-input')?.name;
+        }
+
+        function restoreSwatchScrollPositions(ctx) {
+            ctx.find('.swatch-group-cards').each(function () {
+                const key = getSwatchScrollKey(this);
+                if (!key || this.scrollWidth <= this.clientWidth) {
+                    return;
+                }
+
+                const savedPosition = swatchScrollPositions.get(key);
+                if (savedPosition !== undefined) {
+                    this.scrollLeft = savedPosition;
+                    return;
+                }
+
+                const selected = this.querySelector('.swatch-input:checked')?.closest('.swatch');
+                if (!selected) {
+                    return;
+                }
+
+                const viewport = this.getBoundingClientRect();
+                const bounds = selected.getBoundingClientRect();
+                const style = getComputedStyle(this);
+                // Keep the selected outline inside the row padding and move only as far as needed.
+                const left = viewport.left + parseFloat(style.paddingLeft);
+                const right = viewport.right - parseFloat(style.paddingRight);
+                this.scrollLeft += bounds.left < left ? bounds.left - left : Math.max(0, bounds.right - right);
+            });
+        }
 
         this.initAssociatedProducts = function (associatedProducts) {
             if (!associatedProducts.length || !associatedProducts.find('.pd-assoc-list').length) {
@@ -94,7 +149,7 @@
                 if (!$(e.target).closest('.pd-interaction').length) {
                     $($(this).data('target')).collapse('toggle');
                 }
-            }).on('show.bs.collapse shown.bs.collapse hide.bs.collapse', function (e) {
+            }).on('show.bs.collapse shown.bs.collapse hide.bs.collapse', '.pd-assoc > .collapse', function (e) {
                 if (e.type === 'shown') {
                     if (elError !== null) {
                         scrollToCard(elError);
@@ -102,8 +157,19 @@
                     }
                 }
                 else {
-                    // Toggle 'collapsed' class to display correct chevron.
-                    $(e.target).prev().toggleClass('collapsed', e.type === 'hide');
+                    const expanded = e.type === 'show';
+                    const header = $(e.target).prev('.pd-assoc-header');
+                    const syncHeader = () => header
+                        .toggleClass('collapsed', !expanded)
+                        .attr('aria-expanded', expanded);
+
+                    // Bootstrap adds .collapsing after the hide event. Defer the closed state so opacity can transition.
+                    if (expanded) {
+                        syncHeader();
+                    }
+                    else {
+                        requestAnimationFrame(syncHeader);
+                    }
                 }
             });
 
@@ -166,6 +232,8 @@
             });
 
             applyCommonPlugins(ctx);
+            // Restore after plugins have initialized the replacement markup and its layout.
+            restoreSwatchScrollPositions(ctx);
 
             ctx.find(".pd-tierprices").html(data.Partials["TierPrices"]);
 

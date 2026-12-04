@@ -1,0 +1,373 @@
+@import '../../../shared/_variables-shared-bootstrap.scss';
+@import '../../../admin/_variables.scss';
+@import '../../bootstrap/scss/_functions.scss';
+@import '../../bootstrap/scss/_variables.scss';
+
+$fi-selected-bg: var(--gray-200);
+
+body {
+    background-color: #fff;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#wraper {
+    width: 100%;
+    height: 100%;
+}
+
+#wraper,
+#menuDir,
+#menuFile,
+#pnlLoadingDirs,
+#pnlLoading,
+#pnlEmptyDir,
+#pnlSearchNoFiles,
+#pnlDirList ul {
+    display: none;
+}
+
+#pnlFileList {
+    .selected,
+    .selected:hover {
+        background-color: $fi-selected-bg !important;
+    }
+
+    .file-preview {
+        float: inline-start;
+        margin-inline-end: 4px;
+
+        > .thumb {
+            display: none;
+        }
+    }
+
+    li {
+        float: inline-start;
+        padding-block: 4px;
+        padding-inline: 8px 4px;
+        clear: both;
+        width: 99%;
+        cursor: pointer;
+    }
+
+    .size,
+    .time {
+        float: inline-end;
+        margin-inline-start: 22px;
+        white-space: nowrap;
+    }
+
+    .time {
+        width: 130px;
+    }
+
+    .file-icon {
+        position: relative;
+        opacity: 1;
+    }
+
+    &:not(.thumbView) {
+        .file-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .name {
+            order: 1;
+            flex-grow: 1;
+        }
+
+        .size {
+            order: 2;
+            flex-shrink: 0;
+        }
+
+        .time {
+            order: 3;
+            flex-shrink: 0;
+        }
+    }
+
+    &.thumbView {
+        padding: 3px;
+
+        li {
+            float: inline-start !important;
+            clear: none;
+            margin: 3px;
+            overflow: hidden;
+            padding: 10px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid transparent;
+            border-radius: var(--border-radius-md);
+            position: relative;
+
+            &:hover {
+                background-color: var(--gray-150);
+            }
+
+            &:hover,
+            &.selected {
+                border-color: rgba(#000, 0.08);
+            }
+
+            .file-icon {
+                font-size: 84px;
+            }
+
+            &.file-image {
+                .file-icon {
+                    display: none;
+                }
+
+                .thumb {
+                    display: inline-block;
+                }
+            }
+        }
+
+        .time,
+        .size {
+            display: none;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 140px;
+            height: 120px;
+            margin: 0;
+            padding: 0;
+            position: relative;
+            float: none;
+
+            > img {
+                max-width: 100%;
+                height: auto;
+            }
+
+            > img.thumb {
+                box-shadow: 2px 2px 6px rgba(#000, 0.25);
+            }
+        }
+
+        .name {
+            display: block !important;
+            font-size: 12px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            position: absolute;
+            inset-inline: 4px;
+            inset-block-end: 5px;
+            margin: 0;
+        }
+    }
+}
+
+.filesize {
+    font-weight: 600;
+    margin-block-start: 4px;
+    display: inline-block;
+}
+
+#pnlStatus {
+    padding: 5px;
+}
+
+.scrollPane {
+    width: 100%;
+    height: 400px;
+    overflow: auto;
+    position: relative;
+}
+
+.bottomLine {
+    background: $gray-100;
+    border-block-start: 1px solid rgba(#000, 0.12);
+    height: 36px;
+}
+
+td.pnlDirs {
+    width: 260px;
+    border-inline-end: 1px solid rgba(0,0,0, 0.12);
+
+    .scrollPane {
+        width: 260px;
+    }
+}
+
+#pnlDirList {
+    --depth: 0;
+
+    position: relative;
+    padding-inline: 6px;
+
+    // Resolve the next depth on each list item before its child list inherits it.
+    li {
+        --child-depth: calc(var(--depth) + 1);
+    }
+
+    ul {
+        --depth: var(--child-depth);
+    }
+
+    .dir-item {
+        padding-block: 3px;
+        padding-inline: calc(0.4rem + min(var(--depth), 9) * 1rem) 0.4rem;
+        cursor: pointer;
+        position: relative;
+        float: inline-start;
+        min-width: 100%;
+        border-radius: var(--border-radius-md);
+
+        .dirPlus {
+            font-size: 14px;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            margin-block-start: 1px;
+            margin-inline-end: 8px;
+            text-align: center;
+        }
+
+        .dir {
+            padding-block-start: 2px;
+        }
+
+        .name {
+            white-space: nowrap;
+            display: block;
+        }
+
+        &:hover {
+            background-color: var(--gray-150);
+        }
+
+        &.selected,
+        &.selected:hover {
+            background-color: $fi-selected-bg !important;
+        }
+
+        &.indeterm,
+        &.dragover {
+            background-color: $gray-200 !important;
+        }
+    }
+}
+
+#pnlLoadingDirs {
+    margin-inline-start: 5px;
+}
+
+.imgPreview {
+    max-width: 300px;
+}
+
+.actions {
+    padding-block: 3px 10px;
+    padding-inline: 5px 0;
+    background-color: $gray-100;
+    border-block-end: 1px solid rgba(0,0,0, 0.1);
+}
+
+#txtSearch {
+    width: 16rem;
+    flex-shrink: 0;
+}
+
+#fileUploads {
+    width: 100%;
+}
+
+.uploadFilesList {
+    width: 100%;
+    height: 300px;
+    overflow: auto;
+    font-size: 12px;
+
+    .modal-body & {
+        max-height: 40vh;
+    }
+}
+
+.fileman-preview {
+    position: fixed;
+    width: max-content;
+    max-height: calc(100vh - 16px);
+    overflow: hidden;
+    max-width: min(90vw, 400px);
+    pointer-events: none;
+
+    .popover-body {
+        overflow-wrap: anywhere;
+    }
+
+    .imgPreview {
+        max-width: 100%;
+        max-height: 50vh;
+    }
+}
+
+.fileman-dragging {
+    opacity: .5;
+}
+
+.fileUpload {
+    margin-block: 8px 0;
+    margin-inline: 0;
+    position: relative;
+    border: 1px solid #EEE;
+
+    .error {
+        font-weight: 600;
+    }
+}
+
+.fileName {
+    line-height: 20px;
+    height: 20px;
+    overflow: hidden;
+    padding-block: 0;
+    padding-inline: 5px 25px;
+}
+
+.fileUpload .progress {
+    height: 4px;
+    border-radius: 0;
+}
+
+.uploadProgress {
+    width: 0;
+
+    &.uploadError {
+        background-color: var(--danger);
+    }
+
+    &.uploadComplete {
+        background-color: var(--success);
+    }
+}
+
+.removeUpload {
+    min-height: 0;
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+    height: 20px;
+    width: 20px;
+    cursor: pointer;
+}

@@ -9,7 +9,7 @@
     {
         if (models.Count > 0)
         {
-            <collapsed-content sm-max-height="100" class="mb-0">
+            <collapsed-content sm-max-height="70" class="mb-0">
                 @Html.Raw(string.Join(" · ", models.Select(x => $"<a href='{Url.Action("Edit", controller, new { id = x.Id })}'>{x.Name.HtmlEncode()}</a>")))
             </collapsed-content>
         }
@@ -218,12 +218,9 @@
             </div>
         </div>
     </tab>
-    @if (Model.Id > 0)
-    {
-        <tab sm-title="@T("Admin.Promotions.Discounts.History")" sm-adaptive-height="true">
-            <partial name="_Grid.DiscountUsageHistory" model="null" view-data="discountUsageHistoryViewData" />
-        </tab>
-    }
+    <tab sm-title="@T("Admin.Promotions.Discounts.History")" sm-adaptive-height="true" sm-if="Model.Id > 0">
+        <partial name="_Grid.DiscountUsageHistory" model="null" view-data="discountUsageHistoryViewData" />
+    </tab>
 </tabstrip>
 
 <script sm-target-zone="scripts" sm-minify="true" data-origin="discount-edit">

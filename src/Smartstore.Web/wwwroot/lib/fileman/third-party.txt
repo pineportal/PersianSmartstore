@@ -1,0 +1,2 @@
+JQuery - http://JQuery.com
+jquery-dateFormat - https://github.com/phstc/jquery-dateFormat

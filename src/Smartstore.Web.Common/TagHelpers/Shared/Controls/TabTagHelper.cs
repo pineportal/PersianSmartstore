@@ -5,6 +5,7 @@ namespace Smartstore.Web.TagHelpers.Shared;
 
 [OutputElementHint("a")]
 [HtmlTargetElement("tab", ParentTag = "tabstrip")]
+[HtmlTargetElement("tab", ParentTag = "fragment")]
 public class TabTagHelper : SmartTagHelper
 {
     const string NameAttributeName = "sm-name";
@@ -25,6 +26,11 @@ public class TabTagHelper : SmartTagHelper
     public override void Init(TagHelperContext context)
     {
         base.Init(context);
+
+        if (context.ShouldSuppressChildContent())
+        {
+            return;
+        }
 
         if (Selected && Disabled)
         {
@@ -105,7 +111,7 @@ public class TabTagHelper : SmartTagHelper
     public string LinkClass { get; set; }
 
     /// <summary>
-    /// Icon (class) name (e.g. "fa fa-user", or "bi:user" for Bootstrap icons)
+    /// Icon concept or address (e.g. "user" or "bi:person!").
     /// </summary>
     [HtmlAttributeName(IconAttributeName)]
     public string Icon { get; set; }
@@ -126,7 +132,7 @@ public class TabTagHelper : SmartTagHelper
     /// Badge style.
     /// </summary>
     [HtmlAttributeName(BadgeStyleAttributeName)]
-    public BadgeStyle BadgeStyle { get; set; }
+    public string BadgeStyle { get; set; } = "secondary";
 
     /// <summary>
     /// Image URL.

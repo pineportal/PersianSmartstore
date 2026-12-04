@@ -11,6 +11,8 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
         IReadOnlyList<AIChatMessage> messages = null;
         var topic = AIChatTopic.Text;
         string modelName = null;
+        AITokenUsage usage = null;
+        string reasoningEffort = null;
 
         IDictionary<string, object> metadata = null;
         var initialUserMessageHash = 0;
@@ -39,9 +41,17 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
             {
                 topic = JsonSerializer.Deserialize<AIChatTopic>(ref reader, options);
             }
+            else if (string.Equals(propertyName, nameof(AIChat.Usage), StringComparison.OrdinalIgnoreCase))
+            {
+                usage = JsonSerializer.Deserialize<AITokenUsage>(ref reader, options);
+            }
             else if (string.Equals(propertyName, nameof(AIChat.ModelName), StringComparison.OrdinalIgnoreCase))
             {
                 modelName = reader.GetString();
+            }
+            else if (string.Equals(propertyName, nameof(AIChat.ReasoningEffort), StringComparison.OrdinalIgnoreCase))
+            {
+                reasoningEffort = reader.GetString();
             }
             else if (string.Equals(propertyName, nameof(AIChat.Messages), StringComparison.OrdinalIgnoreCase))
             {
@@ -65,6 +75,8 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
         var chat = (AIChat)Activator.CreateInstance(typeToConvert, topic);
         chat.UseModel(modelName)
             .AddMessages([.. messages]);
+        chat.ReasoningEffort = reasoningEffort;
+        chat.Usage = usage;
 
         if (metadata != null && metadata.Count > 0)
         {
@@ -89,6 +101,13 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
             writer.WriteString(
                 nameof(AIChat.ModelName),
                 value.ModelName);
+
+            writer.WriteString(
+                nameof(AIChat.ReasoningEffort),
+                value.ReasoningEffort);
+
+            writer.WritePropertyName(nameof(AIChat.Usage));
+            JsonSerializer.Serialize(writer, value.Usage, options);
 
             writer.WritePropertyName(nameof(AIChat.Messages));
             JsonSerializer.Serialize(writer, value.Messages, options);
