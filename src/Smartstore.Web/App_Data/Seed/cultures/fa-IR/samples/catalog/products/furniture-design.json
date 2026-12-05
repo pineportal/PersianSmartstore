@@ -1,5 +1,6 @@
 {
   "FN-1001": {
+    "price": 880000000,
     "name": "صندلی راحتی لوند",
     "shortDescription": "صندلی راحتی با انتخاب رویه، بدنه و موارد اضافه.",
     "fullDescription": "@file",
@@ -33,6 +34,12 @@
     ]
   },
   "FN-1002": {
+    "price": 130000000,
+    "combinations": {
+      "FN-1002-BLK": { "price": 130000000 },
+      "FN-1002-WHT": { "price": 130000000 },
+      "FN-1002-BRS": { "price": 175000000 }
+    },
     "name": "آباژور قوسی",
     "shortDescription": "آباژور ایستاده با قوس پهن و نور قابل تنظیم، در سه رنگ‌آمیزی.",
     "fullDescription": "@file",
@@ -58,16 +65,19 @@
     ]
   },
   "FN-1003": {
+    "price": 420000000,
     "name": "مجموعه پذیرایی اسلو",
     "shortDescription": "میز کنار، شلف و پاف از بلوط توپر، طراحی‌شده برای هماهنگی با یکدیگر.",
     "fullDescription": "@file"
   },
   "FN-1004": {
+    "price": 260000000,
     "name": "میز کنار اسلو",
     "shortDescription": "میز کنار گرد از بلوط توپر، قطر ۴۵ سانتی‌متر.",
     "fullDescription": "@file"
   },
   "FN-1005": {
+    "price": 520000000,
     "name": "شلف اسلو",
     "shortDescription": "شلف باز از بلوط توپر با چهار محفظه.",
     "fullDescription": "@file",
@@ -92,11 +102,13 @@
     ]
   },
   "FN-1006": {
+    "price": 310000000,
     "name": "پاف اسلو",
     "shortDescription": "پاف روکش‌دار با پایه‌های بلوط.",
     "fullDescription": "@file"
   },
   "FN-1007": {
+    "price": 38000000,
     "name": "لامپ ال‌ای‌دی E27، قابل تنظیم",
     "shortDescription": "لامپ ال‌ای‌دی قابل تنظیم با نور سفید گرم، سرپیچ E27.",
     "fullDescription": "@file"
