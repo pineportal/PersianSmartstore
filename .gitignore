@@ -249,3 +249,9 @@ Log.txt
 
 # Local native-package and Docker test scratch space.
 /.temp/
+
+# Local build/release artifacts
+.release-build/
+.nuget-local/
+.playwright-cli/
+
