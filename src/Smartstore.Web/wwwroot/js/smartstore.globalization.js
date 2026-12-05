@@ -575,6 +575,10 @@
             return ret;
         };
 
+        // Raw (ASCII digits) formatter for technical/format-string use, e.g. "minmax({0:D}px, 1fr)".format(60).
+        g.formatNumberRaw = formatNumber;
+
+        // Display formatter: renders native Persian digits for Persian storefronts.
         g.formatNumber = function (value, format) {
             var result = formatNumber(value, format);
             return g.isPersian() ? g.toPersianDigits(result) : result;

@@ -144,7 +144,7 @@
 
             if (g) {
                 if (type === "number") {
-                    formatter = g.formatNumber;
+                    formatter = g.formatNumberRaw || g.formatNumber; // raw: keep format strings like {0:D} ASCII
                 }
                 else if (type === "date") {
                     formatter = g.formatDate;

@@ -108,4 +108,48 @@
             margin-inline-end: 1rem !important;
         }
     }
+
+    // Shell: sidebar on the right, content offset from the right
+    // ----------------------------------------------------------
+    #navbar.navbar-sidebar {
+        left: auto;
+        right: 0;
+    }
+
+    .page-main {
+        margin-left: 0;
+        margin-right: var(--sidebar-width);
+        transition: margin-right var(--sidebar-motion) ease;
+    }
+
+    // Sidebar flyout menus open to the left of the sidebar
+    #navbar.navbar-sidebar .nav-item > .dropdown-menu {
+        left: auto !important;
+        right: var(--sidebar-width, 64px) !important;
+        max-width: calc(100vw - var(--sidebar-width, 64px) - 8px);
+    }
+
+    // The flyout arrow is positioned from the left by script; hide it in RTL.
+    #navbar.navbar-sidebar .sidebar-menu-arrow {
+        display: none !important;
+    }
+
+    // Brand mark, labels and account badge align to the right side of the sidebar
+    #navbar.navbar-sidebar {
+        .navbar-brand-symbol,
+        .navbar-brand-wordmark {
+            left: auto;
+            right: calc(var(--sidebar-item-margin-x) + var(--sidebar-item-padding-x) + var(--sidebar-icon-size) / 2);
+        }
+
+        .nav-item .navbar-label,
+        .navbar-sidebar-toggle .navbar-label {
+            text-align: right;
+        }
+
+        .navbar-account .reddot {
+            right: auto;
+            left: 10px;
+        }
+    }
 }
