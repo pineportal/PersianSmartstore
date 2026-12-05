@@ -8,16 +8,18 @@
       "displayLocale": "fa-IR",
       "customFormatting": "",
       "published": true,
-      "displayOrder": 0
+      "displayOrder": 0,
+      "roundNumDecimals": 0
     },
     {
       "name": "تومان",
       "currencyCode": "IRT",
       "rate": 0.1,
       "displayLocale": "fa-IR",
-      "customFormatting": "",
+      "customFormatting": "#,##0 تومان",
       "published": true,
-      "displayOrder": 1
+      "displayOrder": 1,
+      "roundNumDecimals": 0
     }
   ]
 }
