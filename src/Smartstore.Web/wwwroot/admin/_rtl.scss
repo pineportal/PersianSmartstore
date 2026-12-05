@@ -134,12 +134,35 @@
         display: none !important;
     }
 
-    // Brand mark, labels and account badge align to the right side of the sidebar
+    // Brand mark, labels and account badge align to the right side of the sidebar.
+    // The logo SVG draws the icon on the left and the wordmark on the right, so keep the
+    // inner layout LTR and position the boxes from the right edge, mirroring the offset.
     #navbar.navbar-sidebar {
         .navbar-brand-symbol,
         .navbar-brand-wordmark {
             left: auto;
             right: calc(var(--sidebar-item-margin-x) + var(--sidebar-item-padding-x) + var(--sidebar-icon-size) / 2);
+            transform: translateX(calc(var(--sidebar-brand-width) * 0.0988));
+        }
+
+        .navbar-brand-symbol {
+            direction: ltr;
+
+            > img {
+                margin-left: 0;
+            }
+        }
+
+        .navbar-brand-wordmark {
+            right: calc(var(--sidebar-item-margin-x) + var(--sidebar-item-padding-x) + var(--sidebar-icon-size) / 2 + var(--sidebar-brand-width) * 0.2);
+            direction: ltr;
+            margin-left: 0;
+
+            > img {
+                margin-left: calc(var(--sidebar-brand-width) * -0.2);
+                margin-right: 0;
+                transform: none;
+            }
         }
 
         .nav-item .navbar-label,
