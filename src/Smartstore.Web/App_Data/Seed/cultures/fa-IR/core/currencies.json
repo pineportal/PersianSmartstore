@@ -6,7 +6,7 @@
       "currencyCode": "IRR",
       "rate": 1,
       "displayLocale": "fa-IR",
-      "customFormatting": "",
+      "customFormatting": "#,##0 ریال",
       "published": true,
       "displayOrder": 0,
       "roundNumDecimals": 0

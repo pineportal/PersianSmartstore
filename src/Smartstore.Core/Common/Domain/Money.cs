@@ -310,7 +310,33 @@ public readonly struct Money : IHtmlContent, IConvertible, IFormattable, ICompar
             formatted = RoundedAmount.ToString("C", nf);
         }
 
-        return postFormat == null || postFormat == "{0}" ? formatted : string.Format(postFormat, formatted);
+        var result = postFormat == null || postFormat == "{0}" ? formatted : string.Format(postFormat, formatted);
+
+        // Persian storefronts expect native Persian digits in displayed amounts.
+        if (Currency?.DisplayLocale?.StartsWith("fa", Sys.StringComparison.OrdinalIgnoreCase) == true)
+        {
+            result = ToPersianDigits(result);
+        }
+
+        return result;
+    }
+
+    private static readonly char[] _persianDigits = { '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' };
+
+    private static string ToPersianDigits(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        var sb = new Sys.Text.StringBuilder(value.Length);
+        foreach (var ch in value)
+        {
+            sb.Append(ch >= '0' && ch <= '9' ? _persianDigits[ch - '0'] : ch);
+        }
+
+        return sb.ToString();
     }
 
     #endregion

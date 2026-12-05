@@ -342,6 +342,15 @@
         return !!c && (c.language === 'fa' || (c.name && c.name.toLowerCase().indexOf('fa') === 0));
     }
 
+    g.toPersianDigits = function (value) {
+        if (value === undefined || value === null) {
+            return value;
+        }
+        return String(value).replace(/[0-9]/g, function (d) {
+            return String.fromCharCode(0x06F0 + (d.charCodeAt(0) - 48));
+        });
+    }
+
     // Formats a date using the Persian (Jalali) calendar. Moment.js only knows
     // the Gregorian calendar, so we rely on Intl for Persian dates.
     g.formatPersianDate = function (value, pattern) {
@@ -566,7 +575,10 @@
             return ret;
         };
 
-        g.formatNumber = formatNumber;
+        g.formatNumber = function (value, format) {
+            var result = formatNumber(value, format);
+            return g.isPersian() ? g.toPersianDigits(result) : result;
+        };
     }());
 
     Smartstore.globalization = g;
