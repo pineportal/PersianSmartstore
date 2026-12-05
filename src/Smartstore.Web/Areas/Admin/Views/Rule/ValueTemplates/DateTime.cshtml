@@ -27,8 +27,38 @@
             strValue = value.Value.ToString();
         }
     }
+
+    // Time-only values are calendar agnostic, so only date-bearing formats use the Persian picker.
+    var isPersian = WorkContext.WorkingLanguage.UniqueSeoCode == "fa" && format != "LT";
+    var persianFormat = format == "L" ? "YYYY/MM/DD" : "YYYY/MM/DD   HH:mm:ss";
 }
 
+@if (isPersian)
+{
+    <div class="date datetimepicker-group d-flex flex-grow-1 datepicker-rule-value" id="@id-parent" data-date="@strValue" data-target-input="nearest">
+        <input type="text"
+               id="@id"
+               name="@id"
+               value="@strValue"
+               class="form-control datetimepicker-input edit-control" />
+        <div class="input-group-append" data-target="#@(id)-parent" data-toggle="datetimepicker">
+            <button type="button" class="btn btn-light btn-icon">
+                <icon name="@iconName" />
+            </button>
+        </div>
+    </div>
+    <script data-origin="RuleDateTime">
+        $(function () {
+            $("#@(id)-parent").MdPersianDateTimePicker({
+                dateFormat: '@persianFormat',
+                targetTextSelector: '#@(id)',
+                enableTimePicker: @(format == "L" ? "false" : "true")
+            });
+        });
+    </script>
+}
+else
+{
 <div class="date datetimepicker-group d-flex flex-grow-1 datepicker-rule-value" id="@id-parent" data-date="@strValue" data-target-input="nearest">
     <input type="text"
            id="@id"
@@ -44,3 +74,4 @@
         </button>
     </div>
 </div>
+}

@@ -337,6 +337,47 @@
         return result;
     }
 
+    g.isPersian = function () {
+        var c = g.culture;
+        return !!c && (c.language === 'fa' || (c.name && c.name.toLowerCase().indexOf('fa') === 0));
+    }
+
+    // Formats a date using the Persian (Jalali) calendar. Moment.js only knows
+    // the Gregorian calendar, so we rely on Intl for Persian dates.
+    g.formatPersianDate = function (value, pattern) {
+        var date = (value instanceof Date) ? value : new Date(value);
+        if (isNaN(date.getTime())) {
+            return value;
+        }
+
+        pattern = pattern || g.culture.dateTimeFormat.patterns.G;
+        if (pattern.length === 1) {
+            pattern = g.culture.dateTimeFormat.patterns[pattern] || pattern;
+        }
+
+        var hasDate = /[yMd]/.test(pattern);
+        var hasTime = /[Hhms]/.test(pattern);
+        var options = { calendar: 'persian', numberingSystem: 'arabext' };
+
+        if (hasDate && hasTime) {
+            options.dateStyle = 'short';
+            options.timeStyle = 'medium';
+        }
+        else if (hasTime) {
+            options.timeStyle = 'medium';
+        }
+        else {
+            options.dateStyle = 'short';
+        }
+
+        try {
+            return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', options).format(date);
+        }
+        catch (e) {
+            return date.toLocaleString('fa-IR');
+        }
+    }
+
     g.formatDate = function (value, format) {
         format = format || g.culture.dateTimeFormat.patterns.G;
 
@@ -344,6 +385,10 @@
             // Maybe pattern shortcut, like "G", "F", "d" etc.
             let patterns = g.culture.dateTimeFormat.patterns;
             format = patterns[format] || format;
+        }
+
+        if (g.isPersian()) {
+            return g.formatPersianDate(value, format);
         }
 
         let momentFormat = g.convertDatePatternToMomentFormat(format);

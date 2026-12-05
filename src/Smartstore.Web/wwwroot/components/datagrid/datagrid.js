@@ -813,7 +813,7 @@ Smartstore.Admin.DataGridVue.components["sm-datagrid"] = {
                 return column.format.format(value);
             }
             else if (t === 'date') {
-                return moment(value).format('L LTS');
+                return g.formatDate(value);
             }
             else if (t === 'int') {
                 return g.formatNumber(value);
