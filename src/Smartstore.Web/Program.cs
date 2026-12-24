@@ -39,7 +39,7 @@ using Smartstore.Core.Data.Migrations;
 using Smartstore.Core.Logging.Serilog;
 using Smartstore.Utilities;
 
-var rgSystemSource = new Regex("^File|^System|^Microsoft|^Serilog|^SixLabors|^Autofac|^Castle|^MiniProfiler|^Newtonsoft|^Pipelines|^Azure|^StackExchange|^FluentMigrator|^AngleSharp", RegexOptions.Compiled);
+var rgSystemSource = new Regex(@"^(?:System|Microsoft|Serilog|SixLabors|Autofac|Castle|MiniProfiler|Newtonsoft|Pipelines|Azure|StackExchange|FluentMigrator|AngleSharp|AspNet)(?:\.|\z)", RegexOptions.Compiled);
 var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? Environments.Production;
 var isDevEnvironment = IsDevEnvironment();
 var baseDirectory = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
@@ -67,6 +67,10 @@ builder.Host
     .UseServiceProviderFactory(new AutofacServiceProviderFactory())
     .ConfigureLogging(SetupLogging)
     .UseSerilog(dispose: true);
+
+// SmartApplicationContext replaces the web root file provider. Keep the original one,
+// because only that one knows the Hot Reload scripts the .NET SDK generates during build.
+var sdkFileProvider = builder.Environment.WebRootFileProvider;
 
 var startupLogger = new SerilogLoggerFactory(Log.Logger).CreateLogger("File");
 var appContext = new SmartApplicationContext(builder.Environment, configuration, startupLogger);
@@ -119,6 +123,14 @@ app.Lifetime.ApplicationStarted.Register(() =>
 
 // Initialize databases
 await InitializeDatabases();
+
+if (app.Environment.IsDevelopment())
+{
+    // Serve the Hot Reload scripts of the .NET SDK
+    app.UseWhen(
+        ctx => ctx.Request.Path.StartsWithSegments("/_framework"),
+        x => x.UseStaticFiles(new StaticFileOptions { FileProvider = sdkFileProvider }));
+}
 
 // Configure application
 engineStarter.ConfigureApplication(app);
@@ -250,7 +262,7 @@ Logger SetupSerilog(IConfiguration configuration)
 bool IsDbSource(LogEvent e)
 {
     // Allow only app logs >= INFO or system logs >= WARNING
-    return e.Level >= LogEventLevel.Warning || !rgSystemSource.IsMatch(e.GetSourceContext());
+    return e.Level >= LogEventLevel.Warning || !rgSystemSource.IsMatch(e.GetSourceContext() ?? string.Empty);
 }
 
 bool IsFileSource(LogEvent e)
