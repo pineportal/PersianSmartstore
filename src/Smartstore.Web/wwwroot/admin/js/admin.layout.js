@@ -341,13 +341,16 @@ $(function () {
         });
     }
 
+    // In RTL the sidebar sits on the right edge, so tooltips must open to the left.
+    const sidebarTooltipPlacement = (Smartstore.globalization?.culture?.isRTL) ? 'left' : 'right';
+
     // Manual intent handling starts the Bootstrap entrance animation immediately.
     sidebarTooltipTargets.tooltip({
         trigger: 'manual',
         delay: 0,
         template: '<div class="tooltip sidebar-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>',
-        placement: 'right',
-        fallbackPlacement: ['right'],
+        placement: sidebarTooltipPlacement,
+        fallbackPlacement: [sidebarTooltipPlacement],
         boundary: 'viewport',
         container: 'body',
         animation: true,

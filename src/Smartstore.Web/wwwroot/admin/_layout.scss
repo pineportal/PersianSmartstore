@@ -657,12 +657,19 @@ body.sticky-header #content .section-header::after {
 }
 
 .sidebar-tooltip {
+    // Bootstrap 4 tooltips still receive pointer events; keep the compact sidebar clickable.
+    pointer-events: none;
+
     > .tooltip-inner {
         background-color: var(--dark);
     }
 
     &.bs-tooltip-right > .arrow::before {
         border-right-color: var(--dark);
+    }
+
+    &.bs-tooltip-left > .arrow::before {
+        border-left-color: var(--dark);
     }
 }
 

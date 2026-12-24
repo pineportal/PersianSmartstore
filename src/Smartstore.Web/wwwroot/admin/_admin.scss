@@ -993,6 +993,10 @@ a.editable {
     display: none;
 }
 
+.alert {
+    font-size: $font-size-lg;
+}
+
 .alert-branding {
     max-height: 50px;
     width: auto;
@@ -1009,7 +1013,7 @@ a.editable {
         max-width: 100%;
     }
 
-    > div:last-child {
+    > div:last-child:not(:only-child) {
         flex: 0 0 auto;
         width: auto;
         max-width: 300px;

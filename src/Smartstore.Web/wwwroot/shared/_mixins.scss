@@ -138,12 +138,12 @@
 }
 
 @mixin alert-icon-box() {
-    // Left icon box
+    // Start-side icon box (left in LTR, right in RTL)
 	&:before {
 		display: block;
 		position: absolute;
 		content: ' ';
-		left: 0;
+		inset-inline-start: 0;
 		top: 0;
 		bottom: 0;
 		width: 3rem;

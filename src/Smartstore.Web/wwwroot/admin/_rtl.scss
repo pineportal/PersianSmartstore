@@ -88,7 +88,7 @@
         padding-left: initial;
     }
 
-    .plugin-configuration > div:last-child {
+    .plugin-configuration > div:last-child:not(:only-child) {
         padding-right: 2rem;
         padding-left: initial;
     }
@@ -132,6 +132,16 @@
     // The flyout arrow is positioned from the left by script; hide it in RTL.
     #navbar.navbar-sidebar .sidebar-menu-arrow {
         display: none !important;
+    }
+
+    // Submenu chevrons point to the side the flyout opens (left in RTL).
+    #navbar.navbar-sidebar #navbar-menu .nav-item > .dropdown-toggle::after {
+        mask-image: var(--icon-mask-chevron-left);
+    }
+
+    // The submenu back button returns to the sidebar on the right.
+    #navbar.navbar-sidebar .sidebar-submenu-back-icon {
+        mask-image: var(--icon-mask-chevron-right);
     }
 
     // Brand mark, labels and account badge align to the right side of the sidebar.

@@ -6,8 +6,8 @@
 }
 
 .alert {
-    border-left-width: 4px;
-    border-left-color: rgba(var(--alert-base-rgb), 1);
+    border-inline-start-width: 4px;
+    border-inline-start-color: rgba(var(--alert-base-rgb), 1);
 
     &.fade {
         transform-origin: top center;
